@@ -225,10 +225,32 @@ function updateParamInfo() {
   `;
   updateWotsScaleNote();
 }
-paramSelect.addEventListener('change', updateParamInfo);
+let signingRevision = 0;
+function clearSigningResult(): void {
+  signingRevision++;
+  currentKeyPair = currentSignature = currentMessage = null;
+  for (const output of [signOutput, verifyOutput, tamperOutput]) {
+    output.replaceChildren();
+    output.classList.add('hidden');
+  }
+  peekCard.hidden = true;
+  peekBody.hidden = true;
+  btnPeek.setAttribute('aria-expanded', 'false');
+  btnPeek.textContent = 'Show the mechanism';
+  signSpinner.classList.add('hidden');
+  btnVerify.disabled = btnTamperSig.disabled = btnTamperMsg.disabled = true;
+  btnGenerate.disabled = false;
+}
+messageInput.addEventListener('input', clearSigningResult);
+paramSelect.addEventListener('change', () => {
+  clearSigningResult();
+  updateParamInfo();
+});
 updateParamInfo();
 
 btnGenerate.addEventListener('click', async () => {
+  clearSigningResult();
+  const revision = signingRevision;
   const params = paramSelect.value as SphincsParamSet;
   currentParamSet = params;
   const msg = new TextEncoder().encode(messageInput.value);
@@ -240,10 +262,12 @@ btnGenerate.addEventListener('click', async () => {
   try {
     const t0 = performance.now();
     const keyPair = await generateKeyPair(params);
+    if (revision !== signingRevision) return;
     const tKeygen = performance.now() - t0;
 
     const t1 = performance.now();
     const sig = await sign(keyPair.privateKey, msg, params);
+    if (revision !== signingRevision) return;
     const tSign = performance.now() - t1;
 
     currentKeyPair = keyPair;
@@ -262,7 +286,7 @@ btnGenerate.addEventListener('click', async () => {
 
     btnVerify.disabled = false;
     btnTamperSig.disabled = false;
-    btnTamperMsg.disabled = false;
+    btnTamperMsg.disabled = msg.length === 0;
     verifyOutput.classList.add('hidden');
     tamperOutput.classList.add('hidden');
 
@@ -270,19 +294,24 @@ btnGenerate.addEventListener('click', async () => {
     peekCard.removeAttribute('hidden');
     if (!peekBody.hasAttribute('hidden')) renderPeek();
   } catch (e: unknown) {
+    if (revision !== signingRevision) return;
     const msg2 = e instanceof Error ? e.message : String(e);
     signOutput.innerHTML = `<span class="text-danger">Error: ${msg2}</span>`;
     signOutput.classList.remove('hidden');
   } finally {
-    signSpinner.classList.add('hidden');
-    btnGenerate.disabled = false;
+    if (revision === signingRevision) {
+      signSpinner.classList.add('hidden');
+      btnGenerate.disabled = false;
+    }
   }
 });
 
 btnVerify.addEventListener('click', async () => {
   if (!currentKeyPair || !currentSignature || !currentMessage) return;
+  const revision = signingRevision;
   const t0 = performance.now();
   const valid = await verify(currentKeyPair.publicKey, currentMessage, currentSignature, currentParamSet);
+  if (revision !== signingRevision) return;
   const elapsed = performance.now() - t0;
   verifyOutput.innerHTML = valid
     ? `<span class="badge badge-valid">VERIFIED</span> in ${elapsed.toFixed(1)} ms — the signature is authentic.`
@@ -292,10 +321,12 @@ btnVerify.addEventListener('click', async () => {
 
 btnTamperSig.addEventListener('click', async () => {
   if (!currentKeyPair || !currentSignature || !currentMessage) return;
+  const revision = signingRevision;
   const tampered = new Uint8Array(currentSignature);
   tampered[0] ^= 0x01; // flip one bit of the first byte
   const mgf1 = PARAM_SIZES[currentParamSet].security === 128 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
   const valid = await verify(currentKeyPair.publicKey, currentMessage, tampered, currentParamSet);
+  if (revision !== signingRevision) return;
   tamperOutput.innerHTML = valid
     ? `<span class="badge badge-valid">VERIFIED</span> — unexpected!`
     : `<span class="badge badge-invalid">REJECTED</span> — flipped one bit in byte[0], the first byte of the signature randomizer R. Verification recomputes H_msg with ${mgf1} using the altered R, the public key, and the message. The rebuilt hypertree root differs from the public key’s root.`;
@@ -304,10 +335,12 @@ btnTamperSig.addEventListener('click', async () => {
 
 btnTamperMsg.addEventListener('click', async () => {
   if (!currentKeyPair || !currentSignature || !currentMessage) return;
+  const revision = signingRevision;
   const tampered = new Uint8Array(currentMessage);
   tampered[0] ^= 0x01;
   const mgf1 = PARAM_SIZES[currentParamSet].security === 128 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
   const valid = await verify(currentKeyPair.publicKey, tampered, currentSignature!, currentParamSet);
+  if (revision !== signingRevision) return;
   tamperOutput.innerHTML = valid
     ? `<span class="badge badge-valid">VERIFIED</span> — unexpected!`
     : `<span class="badge badge-invalid">REJECTED</span> — flipped one bit in the first message byte. The changed message gives a different H_msg (using ${mgf1}), so the rebuilt hypertree root differs from the public key’s root.`;

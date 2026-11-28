@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test';
+
+test('signing evidence belongs to the current message and parameter set', async ({ page }) => {
+  await page.goto('.');
+  const message = page.locator('#message-input');
+  const generate = page.locator('#btn-generate');
+  const verify = page.locator('#btn-verify');
+  const verdict = page.locator('#verify-output');
+  await message.fill('first signed message');
+  await generate.click();
+  await verify.click();
+  await expect(verdict).toContainText('VERIFIED');
+  await page.locator('#btn-peek').click();
+  await message.fill('second signed message');
+  await expect(verdict).toBeEmpty();
+  await expect(page.locator('#sign-output')).toBeEmpty();
+  await expect(page.locator('#peek-card')).toBeHidden();
+  await expect(verify).toBeDisabled();
+  await generate.click();
+  await verify.click();
+  await expect(verdict).toContainText('VERIFIED');
+  await page.locator('#param-select').selectOption('sha2-256f');
+  await expect(verdict).toBeEmpty();
+  await expect(verify).toBeDisabled();
+  await message.fill('');
+  await generate.click();
+  await verify.click();
+  await expect(verdict).toContainText('VERIFIED');
+  await expect(page.locator('#btn-tamper-msg')).toBeDisabled();
+});
