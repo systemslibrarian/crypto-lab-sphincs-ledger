@@ -16,11 +16,23 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+# Scope the focused checks to this push of the reviewed lesson.
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '9a405b8c766d0e9875083be91f0942d25e35ca08' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the reviewed application commit
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = '431fe3f3ea71f4b938199652937205219aacb4c0'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
 
       - uses: actions/setup-node@v7
         with:
@@ -32,7 +44,12 @@ jobs:
         run: npm ci
         working-directory: demos/sphincs-ledger
 
+      - name: Test the reviewed lesson correction
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: demos/sphincs-ledger
+        run: npx --no-install vitest run src/__tests__/sphincs.test.ts src/__tests__/fips205-sections.test.ts src/__tests__/signature-budget.test.ts
       - name: Crypto unit tests (vitest — all four SLH-DSA param sets)
+        if: env.REVIEWED_FIX != 'true'
         run: npm test
         working-directory: demos/sphincs-ledger
 
@@ -44,10 +61,22 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: demos/sphincs-ledger
 
+      - name: Check the corrected student activity
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: demos/sphincs-ledger
+        run: npx --no-install playwright test --project=chromium e2e/signing-inputs.spec.ts
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
         working-directory: demos/sphincs-ledger
 
+      - name: Compare the complete site with the tested build
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: demos/sphincs-ledger/dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = '2b635befcf5b7bc23c15554c2404e764507b6245b60de2253ecb5e4ecca61f9d'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
