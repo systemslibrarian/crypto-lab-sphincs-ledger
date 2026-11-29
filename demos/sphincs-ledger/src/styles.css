@@ -8,7 +8,13 @@
      behind them, so the border is the sole boundary and WCAG 2.1 SC 1.4.11
      requires 3:1. #6d6d95 = 3.16:1 on the --surface2 fill itself, 3.47:1 on
      --surface, 3.88:1 on --bg. --border stays as-is for decorative rules (card
-     outlines, table rules, ledger frames). */
+     outlines, table rules, ledger frames).
+
+     This applies to EVERY interactive control, not just the text fields. It
+     originally reached only select / input / textarea, so .btn-secondary,
+     .btn-danger and .learn-step kept a --border boundary at 1.22-1.70:1 and
+     .btn-primary relied on a 2.71:1 fill. #6d6d95 is 3.29:1 on the #1e1e38
+     the learn-step buttons sit on. */
   --border-strong: #6d6d95;
   --text: #e2e8f0;
   --text-muted: #94a3b8;
@@ -270,6 +276,11 @@ button:disabled {
      indigo gives white text ≥6:1 in both themes. */
   background: #4f46e5;
   color: white;
+  /* That fill is only 2.71:1 against the --surface card, and the :hover fill
+     #4338ca is 2.16:1, so the fill cannot be this control's SC 1.4.11
+     boundary. A --border-strong edge carries it instead at 3.47:1, in both
+     states, and leaves the tuned 6.29:1 white-on-fill text ratio alone. */
+  border: 1px solid var(--border-strong);
   margin: 12px 0;
 }
 .btn-primary:hover:not(:disabled) { background: #4338ca; }
@@ -277,7 +288,7 @@ button:disabled {
 .btn-secondary {
   background: var(--surface2);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   margin: 8px 0;
 }
 .btn-secondary:hover:not(:disabled) { background: var(--border); }
@@ -285,7 +296,9 @@ button:disabled {
 .btn-danger {
   background: #3c1111;
   color: #fca5a5;
-  border: 1px solid #7f1d1d;
+  /* #7f1d1d was 1.70:1 on the --surface card. #ef4444 is 4.53:1 there, 4.36:1
+     on this fill and 3.45:1 on the #5c1a1a :hover fill. */
+  border: 1px solid #ef4444;
   margin: 8px 0;
 }
 .btn-danger:hover:not(:disabled) { background: #5c1a1a; }
@@ -729,7 +742,7 @@ fieldset {
   align-items: center;
   gap: 8px;
   background: var(--surface2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: 8px 12px;
   color: var(--text);
