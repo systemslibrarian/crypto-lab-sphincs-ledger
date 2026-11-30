@@ -37,7 +37,8 @@ export function renderHypertree(
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label',
     `Hypertree for ${set}: ${params.d} stacked XMSS layers of height ${params.hPrime}, ` +
-    `each root signed by a WOTS+ leaf in the layer above, climbing to the top root which is the public key. ` +
+    `each root signed by a WOTS+ leaf in the layer above, climbing to the top root PK.root, which with the ` +
+    `public seed PK.seed forms the public key. ` +
     `An illustrative amber path starts at a bottom-layer leaf; it is not parsed from a signature.`);
 
   const cx = width / 2;

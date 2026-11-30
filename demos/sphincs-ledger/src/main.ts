@@ -192,7 +192,7 @@ function renderPeek() {
     peekStep(2, `Those leaves form a <strong>FORS public key</strong> (the amber box at the bottom). FORS is a <em>few-time</em> signature, so reuse degrades gracefully.`, 'fors') +
     peekStep(3, `A single <strong>WOTS+ leaf</strong> in the bottom XMSS tree signs that FORS public key. WOTS+ is <em>one-time</em> — the hypertree guarantees each is used once.`, 'wots') +
     peekStep(4, `The path then <strong>climbs ${p.d} XMSS layers</strong>: each tree's root is signed by a leaf of the tree above, following the amber line.`, 'hypertree') +
-    peekStep(5, `The <strong>top root is your public key</strong>. The whole climb — FORS sig + ${p.d} × (WOTS+ sig + auth path) — is the ${PARAM_SIZES[currentParamSet].signature.toLocaleString()}-byte signature.`, 'hypertree');
+    peekStep(5, `The top root is <strong>PK.root</strong>. It is half the public key, not all of it: FIPS 205 publishes <strong>PK.seed ∥ PK.root</strong>, ${p.n} bytes each, ${2 * p.n} in total. And the signature opens with the ${p.n}-byte randomizer <strong>R</strong> before the climb — R + FORS sig + ${p.d} × (WOTS+ sig + auth path) — which is ${PARAM_SIZES[currentParamSet].signature.toLocaleString()} bytes.`, 'hypertree');
 }
 
 function peekStep(n: number, text: string, tab: string): string {
@@ -923,9 +923,10 @@ function renderHypertreeAll() {
   const sz = PARAM_SIZES[set];
   hypertreeSizeStory.innerHTML =
     `<strong>Why the signature is ${sz.signature.toLocaleString()} bytes:</strong>\n` +
-    `signature  =  FORS sig  +  d × (WOTS+ sig + XMSS auth path)\n` +
-    `           =  FORS(k=${p.k}, a=${p.a})  +  ${p.d} layers × (WOTS+ + ${p.hPrime}-node auth path)\n\n` +
-    `Each of the ${p.d} layers contributes one WOTS+ signature plus an h′=${p.hPrime} authentication ` +
+    `signature  =  R  +  FORS sig  +  d × (WOTS+ sig + XMSS auth path)\n` +
+    `           =  ${p.n} B  +  FORS(k=${p.k}, a=${p.a})  +  ${p.d} layers × (WOTS+ + ${p.hPrime}-node auth path)\n\n` +
+    `R is the ${p.n}-byte randomizer FIPS 205 places first in the encoded signature; it is easy to forget ` +
+    `because it is not part of the tree climb. Each of the ${p.d} layers contributes one WOTS+ signature plus an h′=${p.hPrime} authentication ` +
     `path. More layers (f variants, d=${p.d}) → larger, faster signatures; fewer layers (s variants) → ` +
     `smaller, slower. These are the real ${sz.signature.toLocaleString()}-byte sizes you can reproduce in Tab 1.`;
 }

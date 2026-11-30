@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Catalog findings CL-SPHINCSLEDGER-20261129-001 and -006.
+ *
+ * -001: five places said the top root *is* the public key, and both signature
+ * layouts omitted the randomizer. FIPS 205 publishes the public key as
+ * PK.seed || PK.root (Algorithm 18; the H_msg instantiation in section 11.2.1
+ * takes R, PK.seed, PK.root and M separately), and the encoded signature begins
+ * with the n-byte R before SIG_FORS and SIG_HT (Algorithm 19). For
+ * SLH-DSA-SHA2-128f that is 16 + 3,696 + 13,376 = 17,088 bytes, which is the
+ * figure the page already shows — so R was missing from the explanation of a
+ * total that already included it.
+ *
+ * -006: the selector and README table labelled the sets "128-bit"/"256-bit".
+ * FIPS 205 Table 2 assigns security CATEGORY 1 to the n=16 sets and CATEGORY 5
+ * to the n=32 sets, and the standard says in terms that SLH-DSA strength "is
+ * not described by a single number, such as '128 bits of security'".
+ */
+
+test('the public key is PK.seed and PK.root, in visible text and in accessible names', async ({ page }) => {
+  await page.goto('');
+
+  // Glossary.
+  const glossary = page.locator('dd', { hasText: 'XMSS trees stacked' });
+  await expect(glossary).toContainText('PK.root');
+  await expect(glossary).toContainText('PK.seed');
+
+  // The hypertree tab's own prose.
+  await page.click('#tab-btn-hypertree');
+  const tab = page.locator('#tab-hypertree');
+  await expect(tab).toContainText('PK.root');
+  await expect(tab).toContainText('PK.seed');
+
+  // Accessible name of the hypertree figure, which screen readers get instead
+  // of the drawing. This is the half of -001 that is easy to leave behind.
+  const svgLabel = await page.locator('#hypertree-container svg').first().getAttribute('aria-label');
+  expect(svgLabel, 'hypertree svg aria-label').toContain('PK.root');
+  expect(svgLabel, 'hypertree svg aria-label').toContain('PK.seed');
+
+  // Nothing should still claim the root alone is the whole key.
+  const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+  expect(body).not.toContain('top root is your public key');
+  expect(body).not.toContain('top root = the SLH-DSA public key');
+});
+
+test('the signature layout names the randomizer R before FORS and the hypertree', async ({ page }) => {
+  await page.goto('');
+  await page.click('#tab-btn-hypertree');
+  const story = page.locator('#hypertree-sizestory');
+  await expect(story).toBeVisible();
+
+  // This tab has its own selector, defaulting to SHA2-128s, so each set is
+  // pinned explicitly and checked against its own FIPS 205 Table 2 total.
+  // Both totals already included R before this change; only the explanation
+  // of them omitted it.
+  //   128f: 16 + 33*(1+6)*16 + 22*(35+3)*16 = 16 + 3,696 + 13,376 = 17,088
+  //   128s: 16 + 14*(1+12)*16 +  7*(35+9)*16 = 16 + 2,912 +  4,928 =  7,856
+  for (const [set, total] of [['sha2-128f', '17,088'], ['sha2-128s', '7,856']] as const) {
+    await page.selectOption('#hypertree-param', set);
+    await expect(story).toContainText(total);
+    const text = (await story.innerText()).replace(/\s+/g, ' ');
+    // R is named, and ordered before the FORS and hypertree parts.
+    expect(text, set).toMatch(/signature\s*=\s*R\s*\+\s*FORS sig\s*\+/);
+    expect(text, set).toContain('16 B');   // n = 16 for both of these sets
+    expect(text, set).toContain('randomizer');
+  }
+});
+
+test('parameter sets are labelled by NIST category, not by a bare bit count', async ({ page }) => {
+  await page.goto('');
+  const options = await page.locator('#param-select option').allInnerTexts();
+  expect(options.length).toBe(4);
+  const byValue = Object.fromEntries(
+    await page.locator('#param-select option').evaluateAll((els) =>
+      els.map((e) => [(e as HTMLOptionElement).value, (e as HTMLOptionElement).text])),
+  );
+  // FIPS 205 Table 2: n=16 -> category 1, n=32 -> category 5.
+  expect(byValue['sha2-128f']).toContain('NIST Category 1');
+  expect(byValue['sha2-128s']).toContain('NIST Category 1');
+  expect(byValue['sha2-256f']).toContain('NIST Category 5');
+  expect(byValue['sha2-256s']).toContain('NIST Category 5');
+  // The standardized parameter name is retained, as the finding asks.
+  for (const [value, text] of Object.entries(byValue)) {
+    expect(text).toContain('SLH-DSA-SHA2-' + value.replace('sha2-', ''));
+  }
+  for (const text of options) {
+    expect(text, `"${text}" still carries a bare bit label`).not.toMatch(/\b(128|192|256)-bit\b/);
+  }
+});

@@ -111,12 +111,18 @@ WCAG 2.0/2.1 A + AA violations in both themes.
 
 ## Parameter Set Reference (NIST FIPS 205 Table 2)
 
-| Parameter Set | Public Key | Private Key | Signature | Security Level |
+| Parameter Set | Public Key | Private Key | Signature | NIST Category |
 |---|---|---|---|---|
-| SLH-DSA-SHA2-128f | 32 B | 64 B | 17,088 B | 128-bit |
-| SLH-DSA-SHA2-128s | 32 B | 64 B | 7,856 B | 128-bit |
-| SLH-DSA-SHA2-256f | 64 B | 128 B | 49,856 B | 256-bit |
-| SLH-DSA-SHA2-256s | 64 B | 128 B | 29,792 B | 256-bit |
+| SLH-DSA-SHA2-128f | 32 B | 64 B | 17,088 B | 1 |
+| SLH-DSA-SHA2-128s | 32 B | 64 B | 7,856 B | 1 |
+| SLH-DSA-SHA2-256f | 64 B | 128 B | 49,856 B | 5 |
+| SLH-DSA-SHA2-256s | 64 B | 128 B | 29,792 B | 5 |
+
+These are the categories [FIPS 205](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf) Table 2 claims for
+each set: the `n = 16` sets are category 1 and the `n = 32` sets are category 5. The column is deliberately not
+headed "128-bit"/"256-bit", because FIPS 205 says security strength for SLH-DSA "is not described by a single
+number, such as '128 bits of security'" — each set is instead claimed to be at least as hard to break as a
+generic block cipher with a prescribed key size. The sizes above are also Table 2's own figures.
 
 - **f (fast):** Larger signatures, faster signing
 - **s (small):** Smaller signatures, slower signing

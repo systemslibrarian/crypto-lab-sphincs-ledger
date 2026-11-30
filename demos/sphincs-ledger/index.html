@@ -179,7 +179,7 @@
           <dt>WOTS+</dt><dd>A <em>one-time</em> signature. One key signs exactly one message safely; sign a second time and an attacker can forge. You will break one yourself in step 2.</dd>
           <dt>FORS</dt><dd>A <em>few-time</em> signature ("Forest Of Random Subsets"). Unlike WOTS+, it degrades gracefully when a key is reused — that is what lets SLH-DSA be stateless.</dd>
           <dt>XMSS</dt><dd>A Merkle tree of many WOTS+ keys with one shared public root, so thousands of one-time keys hide behind a single short public key.</dd>
-          <dt>Hypertree</dt><dd>XMSS trees stacked in <em>d</em> layers — each tree's root is signed by a leaf of the tree above it. The very top root is the SLH-DSA public key.</dd>
+          <dt>Hypertree</dt><dd>XMSS trees stacked in <em>d</em> layers — each tree's root is signed by a leaf of the tree above it. The very top root is <em>PK.root</em>, which FIPS 205 publishes together with the public seed <em>PK.seed</em> as the SLH-DSA public key.</dd>
           <dt>Authentication path</dt><dd>The list of sibling hashes you combine, level by level, to climb from one leaf to the root and prove the leaf belongs to the tree.</dd>
           <dt>Nibble</dt><dd>Half a byte — 4 bits, a value 0–15. WOTS+ signs the message hash one nibble at a time.</dd>
           <dt>base_2b</dt><dd>The FIPS 205 routine that slices the message digest into the integer indices that pick which FORS leaf each tree reveals.</dd>
@@ -207,10 +207,10 @@
               <h2>Generate &amp; Sign</h2>
               <label for="param-select">Parameter set:</label>
               <select id="param-select" aria-describedby="param-info">
-                <option value="sha2-128f" selected>SLH-DSA-SHA2-128f (fast, 128-bit)</option>
-                <option value="sha2-128s">SLH-DSA-SHA2-128s (small, 128-bit)</option>
-                <option value="sha2-256f">SLH-DSA-SHA2-256f (fast, 256-bit)</option>
-                <option value="sha2-256s">SLH-DSA-SHA2-256s (small, 256-bit)</option>
+                <option value="sha2-128f" selected>SLH-DSA-SHA2-128f (fast, NIST Category 1)</option>
+                <option value="sha2-128s">SLH-DSA-SHA2-128s (small, NIST Category 1)</option>
+                <option value="sha2-256f">SLH-DSA-SHA2-256f (fast, NIST Category 5)</option>
+                <option value="sha2-256s">SLH-DSA-SHA2-256s (small, NIST Category 5)</option>
               </select>
 
               <div id="param-info" class="info-card" role="status" aria-label="Parameter set details"></div>
@@ -251,7 +251,7 @@
             </div>
             <p class="muted">The signature above is an opaque hex blob. But it was built by a fixed pipeline. Here is the same structure the mechanism tabs teach; the amber route is an illustrative leaf-to-root path, not a path parsed from the opaque signature.</p>
             <div id="peek-body" hidden>
-              <div id="peek-schematic" role="img" tabindex="0" aria-label="Schematic of the SLH-DSA signing pipeline: the message picks FORS leaves, the FORS public key is signed by a bottom-layer XMSS WOTS+ leaf, and the path climbs d XMSS layers to the top root which is the public key (scrollable)"></div>
+              <div id="peek-schematic" role="img" tabindex="0" aria-label="Schematic of the SLH-DSA signing pipeline: the message picks FORS leaves, the FORS public key is signed by a bottom-layer XMSS WOTS+ leaf, and the path climbs d XMSS layers to the top root PK.root, which together with the public seed PK.seed forms the public key (scrollable)"></div>
               <div id="peek-steps" class="peek-steps" role="list" aria-label="Signing pipeline steps"></div>
             </div>
           </div>
@@ -415,7 +415,7 @@
             <p class="muted"><strong>Illustrative structure</strong> using the real d, h, h′ from
             <code>@noble/post-quantum</code> <code>PARAMS</code>. Each XMSS tree is drawn as a schematic triangle
             (its 2^h′ leaves are too many to draw literally). The highlighted path climbs from a bottom-layer
-            FORS public key to the top root = the SLH-DSA public key.</p>
+            FORS public key to the top root, which is PK.root — one half of the SLH-DSA public key, the other being the public seed PK.seed.</p>
             <div class="controls-row">
               <label for="hypertree-param">Parameter set:</label>
               <select id="hypertree-param" aria-label="Hypertree parameter set">
