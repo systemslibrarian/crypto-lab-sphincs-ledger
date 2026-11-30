@@ -1,0 +1,148 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Catalog findings CL-SPHINCSLEDGER-20261129-004 and -005.
+ *
+ * -004: the Add Entry handler read `.value || '(empty)'` for the message and
+ * `.value || 'Anonymous'` for the author. A blank message field therefore had
+ * the seven-character string "(empty)" substituted for it, and the entry signed
+ * THAT and reported VALID MESSAGE SIGNATURE. A reader who signed nothing was
+ * shown a valid signature over content they never wrote, rendered identically
+ * to an entry where someone had typed "(empty)" deliberately. The input bytes
+ * now pass through unchanged and the absence is drawn as muted italic chrome.
+ *
+ * -005: .entry-author painted var(--info) #3b82f6 on the entry card's
+ * --surface2 #222238 fill. At 13.6px weight 600 that is not large text, so
+ * SC 1.4.3 wants 4.5:1 and it measured 4.22:1. The finding also asks that the
+ * Ledger panel join the normal accessibility round, so the contrast of every
+ * text layer in a populated entry is asserted here directly rather than left to
+ * axe, which passed this page throughout.
+ */
+
+const MIN_NORMAL = 4.5;
+const MIN_LARGE = 3;
+
+async function addEntry(page: import('@playwright/test').Page, author: string, message: string) {
+  await page.fill('#ledger-author', author);
+  await page.fill('#ledger-message', message);
+  await page.click('#btn-ledger-add');
+  await expect(page.locator('#btn-ledger-add')).toBeEnabled({ timeout: 60_000 });
+}
+
+test('a blank message is signed as itself, not as a substituted literal', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('');
+  await page.click('#tab-btn-ledger');
+
+  await addEntry(page, '', '');
+  const entry = page.locator('#ledger-entries .ledger-entry').first();
+  await expect(entry).toBeVisible({ timeout: 60_000 });
+
+  // The literal the handler used to substitute must not appear as content.
+  await expect(entry.locator('.entry-message')).not.toHaveText('(empty)');
+  await expect(entry.locator('.entry-author')).not.toContainText('Anonymous');
+
+  // The absence is chrome, and it states what the signature really covers.
+  const marker = entry.locator('.entry-message .entry-empty');
+  await expect(marker).toBeVisible();
+  await expect(marker).toContainText('no message');
+  await expect(marker).toContainText('0 bytes');
+  await expect(entry.locator('.entry-author .entry-empty')).toContainText('no author given');
+
+  // It is still a real signature over the real (empty) input.
+  await expect(entry.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+
+  // And a writer who types the literal is rendered as content, not as chrome.
+  // Entries render oldest-first, so the new one is last.
+  await addEntry(page, 'Dana', '(empty)');
+  const typed = page.locator('#ledger-entries .ledger-entry').last();
+  await expect(typed.locator('.entry-message')).toHaveText('(empty)');
+  await expect(typed.locator('.entry-message .entry-empty')).toHaveCount(0);
+});
+
+test('every text layer of a populated Ledger entry clears its SC 1.4.3 ratio', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('');
+  await page.click('#tab-btn-ledger');
+  await addEntry(page, 'Alice', 'Transfer 10 tokens to Bob');
+  await expect(page.locator('#ledger-entries .ledger-entry').first()).toBeVisible({ timeout: 60_000 });
+
+  const measure = () => page.evaluate(() => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 1;
+    const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+    const rgba = (c: string): [number, number, number, number] => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = '#000';
+      ctx.fillStyle = c;
+      ctx.fillRect(0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    };
+    const chan = (c: number): number => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const lum = (c: number[]): number => 0.2126 * chan(c[0]) + 0.7152 * chan(c[1]) + 0.0722 * chan(c[2]);
+    const ratio = (a: number[], b: number[]): number => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const hex = (c: number[]): string =>
+      '#' + c.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
+    const behind = (el: Element): [number, number, number, number] => {
+      let n: Element | null = el;
+      while (n && n !== document.documentElement) {
+        const c = rgba(getComputedStyle(n).backgroundColor);
+        if (c[3] > 0.5) return c;
+        n = n.parentElement;
+      }
+      return rgba(getComputedStyle(document.documentElement).backgroundColor);
+    };
+
+    const out: { sel: string; color: string; bg: string; ratio: number; required: number }[] = [];
+    document.querySelectorAll('#ledger-entries .ledger-entry').forEach((card, i) => {
+      for (const sel of ['.entry-author', '.entry-message', '.entry-meta', '.badge', '.entry-empty']) {
+        card.querySelectorAll(sel).forEach((el) => {
+          const cs = getComputedStyle(el);
+          if (!(el as HTMLElement).innerText.trim()) return;
+          const px = parseFloat(cs.fontSize);
+          const bold = Number(cs.fontWeight) >= 700;
+          const large = px >= 24 || (px >= 18.66 && bold);
+          const fg = rgba(cs.color);
+          const bg = behind(el);
+          out.push({
+            sel: `entry[${i}] ${sel}`,
+            color: hex(fg),
+            bg: hex(bg),
+            ratio: Number(ratio(fg, bg).toFixed(2)),
+            required: large ? 3 : 4.5,
+          });
+        });
+      }
+    });
+    return out;
+  });
+
+  // A VALID card is filled --surface2 #222238; an INVALID one is #1c0f0f. The
+  // author colour that failed only failed on the valid fill, so measuring after
+  // a tamper alone would have passed a broken page. Both states are measured.
+  const valid = await measure();
+  await page.click('#btn-ledger-tamper');
+  await expect(page.locator('#ledger-tamper-explanation')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('#ledger-entries .ledger-entry.invalid').first()).toBeVisible({ timeout: 30_000 });
+  const invalid = await measure();
+
+  const rows = [...valid.map((r) => ({ ...r, state: 'valid' })),
+                ...invalid.map((r) => ({ ...r, state: 'invalid' }))];
+  expect(valid.length, 'no text measured on the valid card').toBeGreaterThan(3);
+  expect(invalid.length, 'no text measured on the invalid card').toBeGreaterThan(3);
+  const bgs = new Set(rows.map((r) => r.bg));
+  expect(bgs.size, `both card fills must be exercised, saw ${[...bgs].join(', ')}`).toBeGreaterThan(1);
+
+  const failures = rows
+    .filter((r) => r.ratio < r.required)
+    .map((r) => `${r.state} ${r.sel}: ${r.color} on ${r.bg} = ${r.ratio}:1, needs ${r.required}:1`);
+  expect(failures, `Ledger text below its SC 1.4.3 ratio\n${failures.join('\n')}`).toEqual([]);
+  void MIN_NORMAL; void MIN_LARGE;
+});

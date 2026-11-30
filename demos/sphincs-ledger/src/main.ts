@@ -1094,12 +1094,22 @@ function renderLedger() {
     div.className = `ledger-entry${entry.valid === false ? ' invalid' : ''}`;
     const badgeClass = entry.valid === true ? 'badge-valid' : entry.valid === false ? 'badge-invalid' : '';
     const verdict = entry.valid === true ? 'VALID MESSAGE SIGNATURE' : entry.valid === false ? 'INVALID MESSAGE SIGNATURE' : 'NOT VERIFIED';
+    // An absent author or message is rendered as italic muted chrome, never as
+    // content, so it cannot be confused with a writer who typed those words.
+    // The byte count says what the signature actually covers.
+    const authorLabel = entry.author === ''
+      ? '<span class="entry-empty">(no author given)</span>'
+      : escapeHtml(entry.author);
+    const messageBytes = new TextEncoder().encode(entry.message).length;
+    const messageLabel = entry.message === ''
+      ? `<span class="entry-empty">(no message — this signature covers ${messageBytes} bytes)</span>`
+      : escapeHtml(entry.message);
     div.innerHTML = `
       <div class="entry-header">
-        <span class="entry-author">#${escapeHtml(String(entry.id))} — ${escapeHtml(entry.author)} (unsigned label)</span>
+        <span class="entry-author">#${escapeHtml(String(entry.id))} — ${authorLabel} (unsigned label)</span>
         <span class="badge ${badgeClass}">${verdict}</span>
       </div>
-      <div class="entry-message">${escapeHtml(entry.message)}</div>
+      <div class="entry-message">${messageLabel}</div>
       <div class="entry-meta">
         ${escapeHtml(entry.timestamp)} (unsigned time) · ${escapeHtml(entry.paramSet)} · sig: ${entry.signature.length.toLocaleString()} B · ${bytesToHex(entry.signature).substring(0, 24)}…
         <br>Signature scope: message bytes under this entry's supplied public key; no trusted author binding.
@@ -1147,8 +1157,20 @@ async function runLedgerAction(action: () => void | Promise<void>, explanation =
 }
 
 btnLedgerAdd.addEventListener('click', async () => {
-  const author = (document.getElementById('ledger-author') as HTMLInputElement).value || 'Anonymous';
-  const message = (document.getElementById('ledger-message') as HTMLInputElement).value || '(empty)';
+  // The input bytes go through unchanged.
+  //
+  // These two reads used to be `.value || '(empty)'` and `.value || 'Anonymous'`.
+  // A blank message therefore had the seven-character string "(empty)"
+  // substituted for it, and the entry then signed THAT and reported VALID
+  // MESSAGE SIGNATURE — so a reader who signed nothing was shown a valid
+  // signature over content they never wrote, indistinguishable from an entry
+  // where someone had typed "(empty)" on purpose. An empty message is a
+  // perfectly good thing to sign here (SLH-DSA signs a zero-length message
+  // fine, and the Sign tab already demonstrates it), so the fix is to sign
+  // what is actually in the field and let renderLedger show the absence as
+  // UI chrome instead of as content.
+  const author = (document.getElementById('ledger-author') as HTMLInputElement).value;
+  const message = (document.getElementById('ledger-message') as HTMLInputElement).value;
   const params = (document.getElementById('ledger-param') as HTMLSelectElement).value as SphincsParamSet;
 
   await runLedgerAction(async () => {

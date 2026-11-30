@@ -28,6 +28,11 @@
   --warning: #f59e0b;
   --amber: #f59e0b;
   --info: #3b82f6;
+  /* Same split as --danger-text, for the same reason. The Ledger author label is
+     13.6px at weight 600 — not large text — so SC 1.4.3 wants 4.5:1, and --info
+     is only 4.22:1 on the --surface2 the entry card is filled with. #60a5fa is
+     6.10:1 there and 7.34:1 on the #1c0f0f an invalid entry uses. */
+  --info-text: #60a5fa;
   --radius: 8px;
   --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
   --focus-ring: 0 0 0 3px rgba(99, 102, 241, 0.5);
@@ -48,6 +53,9 @@
   --danger: #b91c1c;
   /* On the light surface (#ffffff) #b91c1c is 5.9:1 — already AA. */
   --danger-text: #b91c1c;
+  /* #1d4ed8 is 7.0:1 on the light --surface2 #e2e8f0, so the split needs no
+     separate value here; it is defined for parity with the dark palette. */
+  --info-text: #1d4ed8;
   --warning: #b45309;
   --amber: #b45309;
   --info: #1d4ed8;
@@ -470,7 +478,14 @@ tr:hover td { background: rgba(99, 102, 241, 0.05); }
 
 .ledger-entry .entry-author {
   font-weight: 600;
-  color: var(--info);
+  color: var(--info-text);
+}
+
+/* An absent author or message is UI chrome, not signed content, so it must not
+   look like text the writer typed. See the entry-empty note in main.ts. */
+.ledger-entry .entry-empty {
+  font-style: italic;
+  color: var(--text-muted);
 }
 
 .ledger-entry .entry-message {
