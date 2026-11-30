@@ -188,9 +188,9 @@ function renderPeek() {
   const p = getStructuralParams(currentParamSet);
   renderHypertree(peekSchematic, p, currentParamSet);
   peekSteps.innerHTML =
-    peekStep(1, `Your message (plus a random value) is hashed. Part of that hash picks <strong>${p.k} FORS leaves</strong> — one per FORS tree.`, 'fors') +
-    peekStep(2, `Those leaves form a <strong>FORS public key</strong> (the amber box at the bottom). FORS is a <em>few-time</em> signature, so reuse degrades gracefully.`, 'fors') +
-    peekStep(3, `A single <strong>WOTS+ leaf</strong> in the bottom XMSS tree signs that FORS public key. WOTS+ is <em>one-time</em> — the hypertree guarantees each is used once.`, 'wots') +
+    peekStep(1, `Your message (plus a random value) is hashed. Part of that hash selects <strong>one secret leaf in each of the ${p.k} FORS trees</strong> — those revealed secrets, with their authentication paths, are what the signature carries.`, 'fors') +
+    peekStep(2, `The verifier climbs each revealed leaf and its authentication path to recover <strong>that tree's fixed root</strong>. Only when all ${p.k} roots are in hand are they hashed together into the <strong>FORS public key</strong> (the amber box at the bottom). The selected leaves are signature elements, not the public key itself. FORS is a <em>few-time</em> signature, so reuse degrades gracefully.`, 'fors') +
+    peekStep(3, `A single <strong>WOTS+ leaf</strong> in the bottom XMSS tree signs that FORS public key. WOTS+ is <em>one-time</em>, and SLH-DSA is stateless, so nothing stops the digest from selecting the same leaf again. What makes that safe is that a given WOTS+ key always authenticates <em>one fixed value</em> — the FORS or XMSS public key its position determines — so a repeat signs the identical bytes rather than a second, different message.`, 'wots') +
     peekStep(4, `The path then <strong>climbs ${p.d} XMSS layers</strong>: each tree's root is signed by a leaf of the tree above, following the amber line.`, 'hypertree') +
     peekStep(5, `The top root is <strong>PK.root</strong>. It is half the public key, not all of it: FIPS 205 publishes <strong>PK.seed ∥ PK.root</strong>, ${p.n} bytes each, ${2 * p.n} in total. And the signature opens with the ${p.n}-byte randomizer <strong>R</strong> before the climb — R + FORS sig + ${p.d} × (WOTS+ sig + auth path) — which is ${PARAM_SIZES[currentParamSet].signature.toLocaleString()} bytes.`, 'hypertree');
 }
@@ -915,7 +915,7 @@ function renderHypertreeAll() {
     <span class="label">Hypertree layers (d)</span><span class="value">${p.d}</span>
     <span class="label">Total height (h)</span><span class="value">${p.h}</span>
     <span class="label">Per-layer XMSS height (h′=h/d)</span><span class="value">${p.hPrime}</span>
-    <span class="label">WOTS+ leaves per layer (2^h′)</span><span class="value">${p.leavesPerLayer.toLocaleString()}</span>
+    <span class="label">WOTS+ leaves per XMSS tree (2^h′)</span><span class="value">${p.leavesPerLayer.toLocaleString()}</span>
     <span class="label">Total bottom leaves (2^h)</span><span class="value">2^${p.h}</span>
     <span class="label">Source</span><span class="value">noble PARAMS (real)</span>
   `;

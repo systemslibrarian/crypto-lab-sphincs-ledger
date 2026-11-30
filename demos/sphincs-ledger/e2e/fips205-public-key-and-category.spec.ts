@@ -88,3 +88,56 @@ test('parameter sets are labelled by NIST category, not by a bare bit count', as
     expect(text, `"${text}" still carries a bare bit label`).not.toMatch(/\b(128|192|256)-bit\b/);
   }
 });
+
+/**
+ * Catalog findings CL-SPHINCSLEDGER-20261129-002 and -003.
+ *
+ * -002: the mechanism described the digest-selected leaves as themselves
+ * forming the FORS public key. FIPS 205 Algorithm 17 reconstructs each of the k
+ * tree roots from its revealed leaf and authentication path, and only then
+ * derives pk <- T_k(PK.seed, forspkADRS, root). The leaves are signature
+ * elements; the roots derive the key.
+ *
+ * -003: the mechanism claimed "the hypertree guarantees each [WOTS+ leaf] is
+ * used once". SLH-DSA is stateless and the digest pseudorandomly selects the
+ * FORS key, so the same address can be selected again. Safety comes from
+ * footnote 10: the message a WOTS+ key signs "is either an XMSS public key or a
+ * FORS public key" — one fixed value per position. FIPS 205 also states that an
+ * XMSS key "consists of 2^h' WOTS+ keys", so 2^h' counts one tree's leaves, not
+ * a layer's.
+ */
+
+test('FORS roots are reconstructed before the public key is derived', async ({ page }) => {
+  await page.goto('');
+  await page.click('#tab-btn-sign');
+  await page.click('#btn-generate');
+  await expect(page.locator('#peek-card')).toBeVisible({ timeout: 120_000 });
+  await page.click('#btn-peek');
+
+  const steps = (await page.locator('#peek-steps').innerText()).replace(/\s+/g, ' ');
+  expect(steps).toContain('authentication path');
+  expect(steps).toMatch(/recover that tree's fixed root|fixed root/);
+  expect(steps).toContain('hashed together');
+  expect(steps).toContain('signature elements, not the public key');
+  // The superseded claim must be gone.
+  expect(steps).not.toContain('Those leaves form a');
+});
+
+test('repeat leaf selection is allowed for, and 2^h-prime counts one tree', async ({ page }) => {
+  await page.goto('');
+  await page.click('#tab-btn-sign');
+  await page.click('#btn-generate');
+  await expect(page.locator('#peek-card')).toBeVisible({ timeout: 120_000 });
+  await page.click('#btn-peek');
+
+  const steps = (await page.locator('#peek-steps').innerText()).replace(/\s+/g, ' ');
+  expect(steps).toContain('stateless');
+  expect(steps).toMatch(/same leaf again|select the same leaf/);
+  expect(steps).toMatch(/one fixed value|fixed value/);
+  expect(steps).not.toContain('the hypertree guarantees each is used once');
+
+  await page.click('#tab-btn-hypertree');
+  const params = (await page.locator('#hypertree-params').innerText()).replace(/\s+/g, ' ');
+  expect(params).toContain('WOTS+ leaves per XMSS tree');
+  expect(params).not.toContain('WOTS+ leaves per layer');
+});

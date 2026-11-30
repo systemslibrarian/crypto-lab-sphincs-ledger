@@ -93,7 +93,7 @@ export function renderHypertree(
     leaf.setAttribute('rx', '2');
     leaf.setAttribute('fill', '#f59e0b');
     const leafTtl = document.createElementNS(SVGNS, 'title');
-    leafTtl.textContent = `WOTS+ leaf (1 of 2^h' = ${params.leavesPerLayer.toLocaleString()}) — signs the root below`;
+    leafTtl.textContent = `WOTS+ leaf (1 of 2^h' = ${params.leavesPerLayer.toLocaleString()} in this XMSS tree) — signs the root below`;
     leaf.appendChild(leafTtl);
     svg.appendChild(leaf);
 
@@ -115,7 +115,7 @@ export function renderHypertree(
     cnt.setAttribute('font-size', '9');
     cnt.setAttribute('font-family', 'monospace');
     cnt.setAttribute('fill', light ? '#64748b' : '#64748b');
-    cnt.textContent = `2^${params.hPrime}=${params.leavesPerLayer.toLocaleString()} leaves`;
+    cnt.textContent = `2^${params.hPrime}=${params.leavesPerLayer.toLocaleString()} leaves per tree`;
     svg.appendChild(cnt);
 
     // "signs" arrow between layers (root of lower layer -> leaf of this layer)
