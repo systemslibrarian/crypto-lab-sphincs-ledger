@@ -47,16 +47,6 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Confirm the single FORS lesson publication
-        id: lesson-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'bb150cab3d3874ac467b8169d86ecd03e92bbe75' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'e1e44b3a14f312607fdb09175505ea0efd8cc23e1c67ca041d6be406f14bcd5c'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -68,13 +58,7 @@ jobs:
         working-directory: demos/sphincs-ledger
 
       - name: Crypto unit tests (vitest — all four SLH-DSA param sets)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
-        working-directory: demos/sphincs-ledger
-
-      - name: Verify ordinary SLH-DSA and FORS computations
-        if: steps.lesson-publication.outputs.approved == 'true'
-        run: npx --no-install vitest run src/__tests__/fors.test.ts src/__tests__/sphincs.test.ts src/__tests__/fips205-sections.test.ts
         working-directory: demos/sphincs-ledger
 
       - name: Build
@@ -86,23 +70,9 @@ jobs:
         working-directory: demos/sphincs-ledger
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
         working-directory: demos/sphincs-ledger
 
-      - name: Check the revised FORS lesson and checksum the built site
-        if: steps.lesson-publication.outputs.approved == 'true'
-        working-directory: demos/sphincs-ledger
-        run: |
-          set -euo pipefail
-          npm run test:a11y -- e2e/fors-coverage.spec.ts e2e/fips205-public-key-and-category.spec.ts e2e/signing-inputs.spec.ts e2e/ledger-empty-and-contrast.spec.ts --workers=2 --retries=0
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          92c2cc4d1c4028f14e80ac01bcfdadded8accb590b898d710a43c413ae6f13e0  dist/assets/index-CeWVOTJI.css
-          434c338d98cb8a01be48f3ba6d004b826bdebddcd4e7a2b0d932ce2973c41e79  dist/assets/index-D_Gl0wj3.js
-          d8950661484bf4265947cc634a7765352f1db67a66febb55b39f5ba0250e0a14  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
