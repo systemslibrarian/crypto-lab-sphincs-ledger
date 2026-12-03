@@ -28,12 +28,12 @@ export const PARAM_SIZES: Record<SphincsParamSet, {
   publicKey: number;
   privateKey: number;
   signature: number;
-  security: number;
+  securityCategory: 1 | 5;
 }> = {
-  'sha2-128f': { publicKey: 32, privateKey: 64, signature: 17088, security: 128 },
-  'sha2-128s': { publicKey: 32, privateKey: 64, signature: 7856, security: 128 },
-  'sha2-256f': { publicKey: 64, privateKey: 128, signature: 49856, security: 256 },
-  'sha2-256s': { publicKey: 64, privateKey: 128, signature: 29792, security: 256 },
+  'sha2-128f': { publicKey: 32, privateKey: 64, signature: 17088, securityCategory: 1 },
+  'sha2-128s': { publicKey: 32, privateKey: 64, signature: 7856, securityCategory: 1 },
+  'sha2-256f': { publicKey: 64, privateKey: 128, signature: 49856, securityCategory: 5 },
+  'sha2-256s': { publicKey: 64, privateKey: 128, signature: 29792, securityCategory: 5 },
 };
 
 function getImpl(params: SphincsParamSet) {

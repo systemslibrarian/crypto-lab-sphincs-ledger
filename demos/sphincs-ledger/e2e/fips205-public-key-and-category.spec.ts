@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -83,10 +84,31 @@ test('parameter sets are labelled by NIST category, not by a bare bit count', as
   // The standardized parameter name is retained, as the finding asks.
   for (const [value, text] of Object.entries(byValue)) {
     expect(text).toContain('SLH-DSA-SHA2-' + value.replace('sha2-', ''));
+    await page.selectOption('#param-select', value);
+    await expect(page.locator('#param-info')).toContainText('NIST security category');
+    await expect(page.locator('#param-info')).toContainText(value.startsWith('sha2-128') ? 'Category 1' : 'Category 5');
   }
   for (const text of options) {
     expect(text, `"${text}" still carries a bare bit label`).not.toMatch(/\b(128|192|256)-bit\b/);
   }
+});
+
+test('security basis distinguishes the query model and has a keyboard-readable comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await page.getByRole('tab', { name: 'Security Basis' }).click();
+  const panel = page.getByRole('tabpanel', { name: 'Security Basis' });
+  await expect(panel).toContainText('categories 1, 3 and 5');
+  await expect(panel).toContainText('quadratic query speedup');
+  await expect(panel).not.toContainText('Grover reduces to 128-bit');
+
+  const table = panel.getByRole('region', { name: 'Quantum impact comparison' });
+  await table.focus();
+  await expect(table).toBeFocused();
+  await expect(table).toContainText('Security category depends on the parameter set');
+  const scan = await new AxeBuilder({ page }).include('#tab-security')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 /**

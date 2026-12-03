@@ -221,7 +221,7 @@ function updateParamInfo() {
     <span class="label">Public key</span><span class="value">${p.publicKey} bytes</span>
     <span class="label">Private key</span><span class="value">${p.privateKey} bytes</span>
     <span class="label">Signature</span><span class="value">${p.signature.toLocaleString()} bytes</span>
-    <span class="label">Security level</span><span class="value">${p.security}-bit</span>
+    <span class="label">NIST security category</span><span class="value">Category ${p.securityCategory}</span>
   `;
   updateWotsScaleNote();
 }
@@ -324,7 +324,7 @@ btnTamperSig.addEventListener('click', async () => {
   const revision = signingRevision;
   const tampered = new Uint8Array(currentSignature);
   tampered[0] ^= 0x01; // flip one bit of the first byte
-  const mgf1 = PARAM_SIZES[currentParamSet].security === 128 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
+  const mgf1 = getStructuralParams(currentParamSet).n === 16 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
   const valid = await verify(currentKeyPair.publicKey, currentMessage, tampered, currentParamSet);
   if (revision !== signingRevision) return;
   tamperOutput.innerHTML = valid
@@ -338,7 +338,7 @@ btnTamperMsg.addEventListener('click', async () => {
   const revision = signingRevision;
   const tampered = new Uint8Array(currentMessage);
   tampered[0] ^= 0x01;
-  const mgf1 = PARAM_SIZES[currentParamSet].security === 128 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
+  const mgf1 = getStructuralParams(currentParamSet).n === 16 ? 'MGF1-SHA-256' : 'MGF1-SHA-512';
   const valid = await verify(currentKeyPair.publicKey, tampered, currentSignature!, currentParamSet);
   if (revision !== signingRevision) return;
   tamperOutput.innerHTML = valid
@@ -1239,10 +1239,10 @@ document.getElementById('security-content')!.innerHTML = `
       <strong>Hash-based mathematical assumptions; implementation security matters too.</strong><br>
       SLH-DSA's security proofs rely on properties of its underlying hash construction:
       PRF security, second-preimage / target-collision resistance, and interleaved target-subset
-      resilience. It deliberately does <strong>not</strong> require plain collision resistance —
-      that is why an <em>n</em> = 16-byte parameter set can still claim 128-bit security, where
-      collision resistance alone would cap it at 64 bits. There are no number-theoretic assumptions
-      (factoring, discrete log, lattice problems) that could be independently broken.
+      resilience. An arbitrary pair of colliding hash inputs does not by itself yield an SLH-DSA
+      signature forgery. <a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205 §11 and Table 2</a>
+      classify the 128, 192 and 256 parameter families in NIST security categories 1, 3 and 5,
+      respectively, for signature unforgeability under the standard’s signing-volume condition.
     </div>
   </div>
 
@@ -1269,29 +1269,31 @@ document.getElementById('security-content')!.innerHTML = `
 
   <div class="security-section">
     <h3>Quantum Impact</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Quantum impact comparison"><table>
       <thead>
-        <tr><th>Scheme</th><th>Assumption</th><th>Quantum Attack</th><th>Status</th></tr>
+        <tr><th>Scheme</th><th>Assumption</th><th>Quantum considerations</th><th>Design family</th></tr>
       </thead>
       <tbody>
-        <tr><td>RSA</td><td>Integer factoring</td><td>Shor's algorithm</td><td class="text-danger">Broken</td></tr>
-        <tr><td>ECDSA / Ed25519</td><td>Elliptic curve DLP</td><td>Shor's algorithm</td><td class="text-danger">Broken</td></tr>
-        <tr><td>ML-DSA (Dilithium)</td><td>Module-LWE (lattice)</td><td>No known efficient attack</td><td class="text-success">Survives</td></tr>
-        <tr><td>SLH-DSA (SPHINCS+)</td><td>Hash function only</td><td>Grover reduces to 128-bit</td><td class="text-success">Survives</td></tr>
+        <tr><td>RSA</td><td>Integer factoring</td><td>Shor's algorithm on a sufficiently capable quantum computer</td><td>Classical</td></tr>
+        <tr><td>ECDSA / Ed25519</td><td>Elliptic curve discrete logarithms</td><td>Shor's algorithm on a sufficiently capable quantum computer</td><td>Classical</td></tr>
+        <tr><td>ML-DSA (Dilithium)</td><td>Module-lattice assumptions</td><td>No known efficient quantum attack</td><td>Post-quantum</td></tr>
+        <tr><td>SLH-DSA (SPHINCS+)</td><td>Hash function only</td><td>Security category depends on the parameter set</td><td>Post-quantum</td></tr>
       </tbody>
     </table></div>
   </div>
 
   <div class="security-section">
     <h3>Grover's Algorithm Impact</h3>
-    <p>Grover's algorithm provides a quadratic speedup for unstructured search, effectively halving
-    the security level of symmetric primitives. SHA-256 retains <strong>128-bit post-quantum security</strong>
-    under Grover — still computationally infeasible.</p>
+    <p><a href="https://doi.org/10.48550/arXiv.quant-ph/9605043">Grover’s algorithm</a> gives a
+    quadratic query speedup for unstructured search. Searching for a preimage of an ideal 256-bit
+    hash therefore takes on the order of 2<sup>128</sup> quantum queries. That is a bound on queries in
+    this model. Estimating SLH-DSA forgery costs also requires its construction, parameter set and
+    an attack model.</p>
   </div>
 
   <div class="security-section">
     <h3>Assumption Maturity</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Maturity of security assumptions"><table>
       <thead>
         <tr><th>Assumption</th><th>Years Studied</th><th>Used By</th></tr>
       </thead>
@@ -1306,12 +1308,12 @@ document.getElementById('security-content')!.innerHTML = `
 
   <div class="security-section">
     <h3>When to Use SPHINCS+</h3>
-    <div class="table-wrap"><table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="SLH-DSA use cases"><table>
       <thead>
         <tr><th>Use Case</th><th>Recommended?</th><th>Rationale</th></tr>
       </thead>
       <tbody>
-        <tr><td>Long-lived archives</td><td class="text-success">Yes</td><td>Most conservative PQC assumption; signatures remain valid for decades</td></tr>
+        <tr><td>Long-lived archives</td><td class="text-success">Yes</td><td>Hash-based assumptions offer diversity. Long-term verification also depends on maintaining trust in the key and verification evidence.</td></tr>
         <tr><td>Legal documents</td><td class="text-success">Yes</td><td>Minimal attack surface; hash-only foundation is well-understood</td></tr>
         <tr><td>Software signing (offline)</td><td class="text-success">Yes</td><td>Large signatures acceptable; signing speed less critical</td></tr>
         <tr><td>High-frequency TLS handshakes</td><td class="text-danger">No</td><td>Large signatures (7–50 KB) add latency; ML-DSA preferred</td></tr>
