@@ -171,13 +171,9 @@ function u32(n: number): Uint8Array {
   return new Uint8Array([(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff]);
 }
 
-// ── Illustrative few-time-security margin (PIECE 4) ──────────────────────────
-// NOT a proof. A rough estimate of the chance a fresh target message is already
-// forgeable after N honest signatures, under the simplifying assumption that each
-// signature reveals one uniformly-random leaf per tree independently:
-//   P(a given tree's needed leaf already revealed) ≈ 1 - (1 - 1/t)^N
-//   P(all k needed leaves already revealed)        ≈ [1 - (1 - 1/t)^N]^k
-// Real SPHINCS+ bounds are tighter and account for randomized H_msg and grafting.
+// Independent uniform draws at one fixed FORS key.
+// A fresh draw matches a previously selected leaf with probability
+// 1 - (1 - 1/t)^n per tree. The product gives the all-tree coverage chance.
 export function illustrativeForgeryProbability(n: number, t: number, k: number): number {
   const perTree = 1 - Math.pow(1 - 1 / t, n);
   return Math.pow(perTree, k);

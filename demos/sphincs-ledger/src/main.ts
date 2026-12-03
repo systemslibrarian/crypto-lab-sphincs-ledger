@@ -944,6 +944,27 @@ const collisionN = document.getElementById('collision-n') as HTMLInputElement;
 const btnCollisionMargin = document.getElementById('btn-collision-margin') as HTMLButtonElement;
 const collisionMargin = document.getElementById('collision-margin')!;
 const collisionCoverage = document.getElementById('collision-coverage')!;
+let comparisonRevision = 0;
+
+function clearCollisionComparison() {
+  comparisonRevision += 1;
+  collisionOutput.textContent = '';
+}
+
+function clearCollisionEstimate() {
+  collisionMargin.textContent = '';
+  collisionMargin.classList.add('hidden');
+  collisionCoverage.replaceChildren();
+  collisionCoverage.hidden = true;
+}
+
+collisionMsgA.addEventListener('input', clearCollisionComparison);
+collisionMsgB.addEventListener('input', clearCollisionComparison);
+collisionN.addEventListener('input', clearCollisionEstimate);
+collisionParam.addEventListener('change', () => {
+  clearCollisionComparison();
+  clearCollisionEstimate();
+});
 
 // Draw k FORS-tree cells that fill as N grows. A tree is "covered" for a fresh
 // target once at least one of that tree's needed leaves has already been revealed;
@@ -994,7 +1015,7 @@ function renderCoverage(n: number, t: number, k: number) {
   label.setAttribute('font-size', '11');
   label.setAttribute('font-family', 'monospace');
   label.setAttribute('fill', light ? '#475569' : '#94a3b8');
-  label.textContent = `~${expectedCovered.toFixed(1)} of ${k} trees covered (all k = forgeable)`;
+  label.textContent = `~${expectedCovered.toFixed(1)} of ${k} expected matches`;
   svg.appendChild(label);
   collisionCoverage.innerHTML = '';
   collisionCoverage.appendChild(svg);
@@ -1004,14 +1025,18 @@ function renderCoverage(n: number, t: number, k: number) {
 btnCollisionCompare.addEventListener('click', async () => {
   const set = collisionParam.value as SphincsParamSet;
   const p = getStructuralParams(set);
+  clearCollisionComparison();
+  const revision = comparisonRevision;
   btnCollisionCompare.disabled = true;
   try {
-    // Same key → deterministic digest (empty R) so the comparison is purely
-    // message-driven. Real SLH-DSA randomizes R per signature, which further
-    // frustrates collision-targeting; labeled below.
+    // An empty R makes the teaching digest depend on the message alone.
     const R = new Uint8Array(0);
-    const a = await computeForsIndices(new TextEncoder().encode(collisionMsgA.value), R, p.k, p.a);
-    const b = await computeForsIndices(new TextEncoder().encode(collisionMsgB.value), R, p.k, p.a);
+    const encoder = new TextEncoder();
+    const [a, b] = await Promise.all([
+      computeForsIndices(encoder.encode(collisionMsgA.value), R, p.k, p.a),
+      computeForsIndices(encoder.encode(collisionMsgB.value), R, p.k, p.a),
+    ]);
+    if (revision !== comparisonRevision) return;
 
     let collisions = 0;
     let rows = '';
@@ -1027,16 +1052,10 @@ btnCollisionCompare.addEventListener('click', async () => {
       `<div class="output" style="white-space:normal">` +
       `<strong>${set}</strong> — k=${p.k} trees, t=${p.t.toLocaleString()} leaves each. ` +
       `<strong>${collisions}</strong> of ${p.k} trees selected the SAME leaf for both messages.\n\n` +
-      `On a colliding tree, both signatures reveal the <em>same</em> FORS secret → <strong>no new ` +
-      `information leaks</strong>. On a differing tree, a second distinct secret is revealed. Danger ` +
-      `accumulates only across MANY signatures (an attacker grafting enough revealed leaves to cover ` +
-      `all k trees of a target) — never from a single collision.\n\n` +
-      `<strong>Contrast with the one-chain model (Tab 3):</strong> reuse exposes higher values on a ` +
-      `previously revealed chain immediately. Complete WOTS+ also has checksum chains, which this ` +
-      `illustration omits. FORS reuse → graceful degradation. That graceful degradation ` +
-      `IS few-time security, and it is why SLH-DSA can be stateless.\n\n` +
-      `<span class="muted">Note: deterministic digest (empty randomizer) used here so identical messages ` +
-      `map identically; real SLH-DSA randomizes R per signature.</span>` +
+      `A repeated index would select the same secret in that tree. A different index would select ` +
+      `another secret. These results show leaf selections in the single-key model.\n\n` +
+      `<span class="muted">Identical messages map identically in this teaching digest. ` +
+      `FIPS 205 derives R for both hedged and deterministic SLH-DSA signing.</span>` +
       `</div>` +
       `<div class="table-wrap"><table><thead><tr><th>Tree</th><th>Msg A leaf</th><th>Msg B leaf</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   } finally {
@@ -1046,18 +1065,24 @@ btnCollisionCompare.addEventListener('click', async () => {
 
 btnCollisionMargin.addEventListener('click', () => {
   const p = getStructuralParams(collisionParam.value as SphincsParamSet);
-  const n = Math.max(1, parseInt(collisionN.value) || 1);
+  clearCollisionEstimate();
+  const n = collisionN.valueAsNumber;
+  if (!Number.isInteger(n) || !collisionN.validity.valid) {
+    collisionMargin.textContent = 'Enter a whole number from 1 to 100,000,000.';
+    collisionMargin.classList.remove('hidden');
+    return;
+  }
   const prob = illustrativeForgeryProbability(n, p.t, p.k);
   const log2 = prob > 0 ? Math.log2(prob) : -Infinity;
   renderCoverage(n, p.t, p.k);
   collisionMargin.innerHTML =
-    `<strong>Illustrative</strong> (not a proof) — after N=${n.toLocaleString()} signatures with ONE key:\n` +
+    `<strong>Illustrative</strong> — after N=${n.toLocaleString()} draws under one FORS key:\n` +
     `params: k=${p.k}, t=${p.t.toLocaleString()}\n` +
-    `P(fresh message already forgeable) ≈ [1 − (1 − 1/t)^N]^k\n` +
+    `Probability all selections were seen before: [1 − (1 − 1/t)^N]^k\n` +
     `≈ ${prob.toExponential(3)}` +
     (isFinite(log2) ? `  (≈ 2^${log2.toFixed(1)})` : '') + '\n\n' +
-    `<span class="muted">Real SPHINCS+ bounds are tighter and account for randomized H_msg. The point: ` +
-    `the margin erodes slowly and predictably as N grows — graceful, not a cliff.</span>`;
+    `<span class="muted">This probability describes independent draws within one fixed FORS key. ` +
+    `SLH-DSA uses an address to select the FORS key and verifies the hypertree signature as well.</span>`;
   collisionMargin.classList.remove('hidden');
 });
 

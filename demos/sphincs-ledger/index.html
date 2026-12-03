@@ -161,7 +161,7 @@
           <li aria-hidden="true" class="learn-arrow">→</li>
           <li><button type="button" class="learn-step" data-goto="wots"><span class="learn-num">2</span><span class="learn-label">Reuse breaks it <span class="learn-sub">forge it yourself</span></span></button></li>
           <li aria-hidden="true" class="learn-arrow">→</li>
-          <li><button type="button" class="learn-step" data-goto="collision"><span class="learn-num">3</span><span class="learn-label">FORS survives reuse <span class="learn-sub">few-time keys</span></span></button></li>
+          <li><button type="button" class="learn-step" data-goto="collision"><span class="learn-num">3</span><span class="learn-label">FORS leaf coverage <span class="learn-sub">few-time keys</span></span></button></li>
           <li aria-hidden="true" class="learn-arrow">→</li>
           <li><button type="button" class="learn-step" data-goto="hypertree"><span class="learn-num">4</span><span class="learn-label">Stack into a hypertree <span class="learn-sub">d XMSS layers</span></span></button></li>
           <li aria-hidden="true" class="learn-arrow">→</li>
@@ -177,7 +177,7 @@
         <summary>Key terms in plain English (open before you start)</summary>
         <dl class="glossary-list">
           <dt>WOTS+</dt><dd>A <em>one-time</em> signature. One key signs exactly one message safely; sign a second time and an attacker can forge. You will break one yourself in step 2.</dd>
-          <dt>FORS</dt><dd>A <em>few-time</em> signature ("Forest Of Random Subsets"). Unlike WOTS+, it degrades gracefully when a key is reused — that is what lets SLH-DSA be stateless.</dd>
+          <dt>FORS</dt><dd>A <em>few-time</em> signature ("Forest Of Random Subsets") used inside SLH-DSA. Reusing a FORS key can expose additional leaf secrets.</dd>
           <dt>XMSS</dt><dd>A Merkle tree of many WOTS+ keys with one shared public root, so thousands of one-time keys hide behind a single short public key.</dd>
           <dt>Hypertree</dt><dd>XMSS trees stacked in <em>d</em> layers — each tree's root is signed by a leaf of the tree above it. The very top root is <em>PK.root</em>, which FIPS 205 publishes together with the public seed <em>PK.seed</em> as the SLH-DSA public key.</dd>
           <dt>Authentication path</dt><dd>The list of sibling hashes you combine, level by level, to climb from one leaf to the root and prove the leaf belongs to the tree.</dd>
@@ -383,7 +383,7 @@
         <section id="tab-fors" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-fors">
           <div class="card">
             <h2>FORS — Forest Of Random Subsets (FIPS 205 §8)</h2>
-            <p class="muted"><strong>In one sentence:</strong> <span class="gloss" title="FORS: a few-time signature. Unlike WOTS+, it degrades gracefully when a key is reused — that is what lets SLH-DSA be stateless.">FORS</span>
+            <p class="muted"><strong>In one sentence:</strong> <span class="gloss" title="FORS: a few-time component of SLH-DSA.">FORS</span>
             hashes your message into <em>k</em> indices, and each index reveals one leaf from its own tree; because it
             is <em>few-time</em>, reusing the key leaks slowly instead of catastrophically (contrast WOTS+ in step 2).</p>
             <p class="muted"><strong>Parallel pedagogical reconstruction.</strong> The parameter values
@@ -436,11 +436,9 @@
         <section id="tab-collision" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-collision">
           <div class="card">
             <h2>Collision Tolerance — Why FORS Degrades Gracefully</h2>
-            <p class="muted">Sign two different messages with the <strong>same key</strong> and compare their
-            k FORS index vectors. Trees that select the <strong>same</strong> leaf reveal the same secret (no new
-            leak). The contrast with WOTS+ (Tab 3) is the whole point: WOTS+ reuse is catastrophic on use #2;
-            FORS reuse degrades gracefully — that graceful degradation IS few-time security, and it is why
-            SLH-DSA can be <em>stateless</em>.</p>
+            <p class="muted">Compare the FORS leaf selections for two messages in a single-key model.
+            Selecting the same leaf in one tree would reveal the same secret. Selecting a different leaf
+            would reveal an additional secret. This panel computes indices with a teaching digest.</p>
             <div class="controls-row">
               <label for="collision-param">Parameter set:</label>
               <select id="collision-param" aria-label="Collision parameter set">
@@ -460,17 +458,17 @@
               <button id="btn-collision-compare" class="btn-primary" aria-label="Compare FORS index vectors">Compare</button>
             </div>
             <div id="collision-output" role="status" aria-live="polite" aria-label="Collision comparison result"></div>
-            <h3>Illustrative security margin</h3>
-            <p class="muted">A rough, <strong>illustrative</strong> estimate (NOT a proof) of the chance a fresh
-            target message is already forgeable after N honest signatures with the same key, assuming each
-            signature reveals one uniformly-random leaf per tree.</p>
+            <h3>Illustrative leaf coverage</h3>
+            <p class="muted">Estimate the chance that every leaf selected by a fresh draw also appeared
+            in N previous draws. The model uses one fixed FORS key and assumes independent, uniform
+            selections in each tree and each draw.</p>
             <div class="controls-row">
               <label for="collision-n">Signatures N:</label>
               <input id="collision-n" type="number" min="1" max="100000000" value="1000" aria-label="Number of signatures" />
-              <button id="btn-collision-margin" class="btn-secondary" aria-label="Estimate forgery probability">Estimate</button>
+              <button id="btn-collision-margin" class="btn-secondary" aria-label="Estimate leaf coverage">Estimate</button>
             </div>
             <div id="collision-coverage" role="img" tabindex="0" aria-label="Expected FORS tree coverage after N signatures (scrollable)" hidden></div>
-            <div id="collision-margin" class="output hidden" role="status" aria-live="polite" aria-label="Security margin estimate"></div>
+            <div id="collision-margin" class="output hidden" role="status" aria-live="polite" aria-label="Leaf coverage estimate"></div>
           </div>
         </section>
 
