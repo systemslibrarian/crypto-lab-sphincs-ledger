@@ -1,4 +1,19 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+
+test('WOTS+ explains the limits of a finite search before signing', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 900 });
+  await page.goto('.');
+  await page.getByRole('tab', { name: 'WOTS+ Chains' }).click();
+  const card = page.locator('#tab-wots .card').filter({ has: page.locator('#wp-scale-note') });
+  await expect(card).toContainText('Two distinct messages can still share the same 24-bit digest.');
+  await expect(card).toContainText('Reusing a one-time key is unsafe.');
+  await expect(card).toContainText('what happened among the candidates it checked');
+  await expect(card).not.toContainText('Sign once and the forgery search fails');
+  const scan = await new AxeBuilder({ page }).include('#wp-scale-note')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
 
 for (const width of [1280, 380, 320]) {
   test(`standard WOTS comparison follows each selected signer at ${width}px`, async ({ page }) => {

@@ -744,11 +744,8 @@ btnWpSign.addEventListener('click', async () => {
 
     if (wpSigs.length >= 2) {
       wpReuseWarning.textContent =
-        `KEY REUSE: ${wpSigs.length} signatures under one WOTS+ key. The attacker now holds, on every ` +
-        `chain, the LOWEST digit any of those signatures revealed — a combination no single honest ` +
-        `signature ever published. That floor is not itself any message's digit vector, and that is ` +
-        `exactly what lets the checksum be satisfied by a message the signer never approved. Run the ` +
-        `forgery search below.`;
+        `KEY REUSE: ${wpSigs.length} signatures under one WOTS+ key. Reuse can expose additional chain ` +
+        `values, which is why WOTS+ keys are for one-time use. A finite search may or may not find a candidate.`;
       wpReuseWarning.classList.remove('hidden');
     } else {
       wpReuseWarning.classList.add('hidden');
@@ -791,10 +788,8 @@ btnWpForge.addEventListener('click', async () => {
         `cleared every one of the ${WP_LEN1} message chains.\n` +
         `  ${result.blockedOnChecksum.toLocaleString()} of those ${result.msgChainsCleared.toLocaleString()} ` +
         `were then blocked by a checksum chain.\n\n` +
-        `That second line is the mechanism, not bad luck. Clearing the message chains means raising ` +
-        `message digits, and raising message digits is <em>precisely</em> what drives the Winternitz ` +
-        `checksum down — so the checksum chains then demand a digit below the attacker's floor, and hash ` +
-        `chains only run forward. Every candidate that got past the message digits died on the checksum.\n\n` +
+        `These counts describe only the checked candidates. Two distinct messages can share the same ` +
+        `24-bit digest in this model.\n\n` +
         `<strong>Closest candidate overall:</strong> ${escapeHtml(result.bestCandidate)}\n` +
         `<strong>Its digits:</strong> ${wpHex(closest.digits)}\n` +
         `<strong>Attacker's floor:</strong> ${wpHex(knowledge.lowestDigit)}\n` +
@@ -808,8 +803,8 @@ btnWpForge.addEventListener('click', async () => {
           )
           .join('; ') +
         (wpSigs.length === 1
-          ? `\n\nNow sign a <strong>second, different</strong> message with this same key and run the ` +
-            `search again. One key, one signature is safe; the second signature is what breaks it.`
+          ? `\n\nA failed search with one signature establishes this run's outcome. It cannot prove ` +
+            `that every input would fail.`
           : '');
       return;
     }

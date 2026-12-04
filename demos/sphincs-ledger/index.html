@@ -327,11 +327,10 @@
             <p class="muted">The panel above deliberately leaves out the Winternitz checksum, so it can only
             show what leaks on <em>one</em> chain. This panel runs the <strong>whole</strong> signature:
             <span id="wp-len-msg">6</span> message chains plus <span id="wp-len-csum">2</span> checksum
-            chains. Raising any message digit <em>lowers</em> the checksum, and a lower number cannot have
-            every base-16 digit greater than or equal to a higher one — that is the entire reason one
-            signature cannot be bent into another. Sign once and the forgery search fails. Sign
-            <strong>twice with the same key</strong> and it succeeds. Both verdicts below come from the same
-            verifier that accepts honest signatures, run on this page.</p>
+            chains. The checksum constrains attempts to change the digest represented by a single
+            signature. Two distinct messages can still share the same 24-bit digest. Reusing a
+            one-time key is unsafe. The search reports what happened among the candidates it checked,
+            and the verifier checks any candidate signature it finds.</p>
 
             <div class="warning" id="wp-scale-note">
               <strong>Scale: this is a deliberately shrunk WOTS+.</strong>
