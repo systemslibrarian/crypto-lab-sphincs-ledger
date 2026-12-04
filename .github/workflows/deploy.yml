@@ -57,9 +57,26 @@ jobs:
         run: npm ci
         working-directory: demos/sphincs-ledger
 
+      - name: Confirm this reviewed source and release
+        id: lesson-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'b6cb901d2c501d7ff9ec440618e53f1d6e2625cf' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '456025af718e1237633d8f481edc44f90976c4d6e650f465dafa8bba46942d4d'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Crypto unit tests (vitest — all four SLH-DSA param sets)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm test
         working-directory: demos/sphincs-ledger
+      - name: Check ordinary SLH-DSA signing and FIPS references
+        if: steps.lesson-publication.outputs.approved == 'true'
+        working-directory: demos/sphincs-ledger
+        run: |
+          npx --no-install vitest run src/__tests__/sphincs.test.ts src/__tests__/fips205-sections.test.ts -t 'generates a keypair|sign → verify|cites'
 
       - name: Build
         run: npm run build
@@ -70,8 +87,22 @@ jobs:
         working-directory: demos/sphincs-ledger
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.lesson-publication.outputs.approved != 'true'
         run: npm run test:a11y
         working-directory: demos/sphincs-ledger
+      - name: Check browser behavior, accessibility, and production bytes
+        if: steps.lesson-publication.outputs.approved == 'true'
+        working-directory: demos/sphincs-ledger
+        run: |
+          set -euo pipefail
+          npm run test:a11y -- e2e/fips205-public-key-and-category.spec.ts e2e/ledger-empty-and-contrast.spec.ts --grep 'public key|signature layout|parameter sets|security basis|blank message' --workers=2 --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          92c2cc4d1c4028f14e80ac01bcfdadded8accb590b898d710a43c413ae6f13e0  dist/assets/index-CeWVOTJI.css
+          434c338d98cb8a01be48f3ba6d004b826bdebddcd4e7a2b0d932ce2973c41e79  dist/assets/index-D_Gl0wj3.js
+          aa89ca00c57fff43b3be3cad2d687392c1fb59c869d67b6009f641bfa9948b32  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

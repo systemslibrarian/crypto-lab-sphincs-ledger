@@ -96,6 +96,9 @@ test('parameter sets are labelled by NIST category, not by a bare bit count', as
 test('security basis distinguishes the query model and has a keyboard-readable comparison', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('');
+  const intro = page.locator('.cl-hero-why-text');
+  await expect(intro).toContainText('sufficiently capable quantum computer');
+  await expect(intro).toContainText('The Security Basis tab explains the assumptions');
   await page.getByRole('tab', { name: 'Security Basis' }).click();
   const panel = page.getByRole('tabpanel', { name: 'Security Basis' });
   await expect(panel).toContainText('categories 1, 3 and 5');
