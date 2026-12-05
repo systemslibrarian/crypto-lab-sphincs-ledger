@@ -358,64 +358,112 @@ const treeCaption = document.getElementById('tree-caption')!;
 
 let treeLeaves: Uint8Array[] = [];
 let treeRoot: Awaited<ReturnType<typeof buildMerkleTree>> | null = null;
+let treeBusy = false;
+
+function setTreeBusy(busy: boolean): void {
+  treeBusy = busy;
+  treeLeavesSelect.disabled = busy;
+  btnBuildTree.disabled = busy;
+  leafSelect.disabled = busy || !treeRoot;
+  btnVerifyLeaf.disabled = busy || !treeRoot;
+}
+
+function clearLeafResult(): void {
+  treeCaption.hidden = true;
+  treeCaption.replaceChildren();
+  treeVerifyOutput.classList.add('hidden');
+  treeVerifyOutput.replaceChildren();
+}
+
+function clearTree(): void {
+  treeLeaves = [];
+  treeRoot = null;
+  treeContainer.replaceChildren();
+  treeContainer.hidden = true;
+  leafSelect.replaceChildren();
+  clearLeafResult();
+}
+
+treeLeavesSelect.addEventListener('change', () => {
+  clearTree();
+  setTreeBusy(false);
+});
+leafSelect.addEventListener('change', () => {
+  clearLeafResult();
+  if (treeRoot) renderMerkleTree(treeContainer, treeRoot);
+});
 
 btnBuildTree.addEventListener('click', async () => {
-  const count = parseInt(treeLeavesSelect.value);
-  treeLeaves = [];
-  for (let i = 0; i < count; i++) {
-    treeLeaves.push(crypto.getRandomValues(new Uint8Array(32)));
-  }
-  treeRoot = await buildMerkleTree(treeLeaves);
-  renderMerkleTree(treeContainer, treeRoot);
+  if (treeBusy) return;
+  clearTree();
+  setTreeBusy(true);
+  try {
+    const count = Number(treeLeavesSelect.value);
+    const leaves = Array.from({ length: count }, () => crypto.getRandomValues(new Uint8Array(32)));
+    const root = await buildMerkleTree(leaves);
+    treeLeaves = leaves;
+    treeRoot = root;
+    renderMerkleTree(treeContainer, root);
+    treeContainer.hidden = false;
 
-  // Populate leaf selector
-  leafSelect.innerHTML = '';
-  for (let i = 0; i < count; i++) {
-    const opt = document.createElement('option');
-    opt.value = String(i);
-    opt.textContent = `Leaf ${i}`;
-    leafSelect.appendChild(opt);
+    for (let i = 0; i < count; i++) {
+      leafSelect.add(new Option(`Leaf ${i}`, String(i)));
+    }
+  } catch {
+    clearTree();
+    treeCaption.textContent = 'Could not build the tree. Try again.';
+    treeCaption.hidden = false;
+  } finally {
+    setTreeBusy(false);
   }
-  btnVerifyLeaf.disabled = false;
-  treeVerifyOutput.classList.add('hidden');
 });
 
 btnVerifyLeaf.addEventListener('click', async () => {
-  if (!treeRoot || treeLeaves.length === 0) return;
-  const leafIdx = parseInt(leafSelect.value);
-  const authPath = await getAuthPath(treeLeaves, leafIdx);
-  const leafHash = await sha256Hex(treeLeaves[leafIdx]);
-  const { valid, intermediates } = await verifyAuthPath(leafHash, leafIdx, authPath, treeRoot.hash);
-
-  // Followable, narrated single-path walk: static tree, one edge lit per level,
-  // with the running computed hash shown next to the highlight.
-  btnVerifyLeaf.disabled = true;
+  const root = treeRoot;
+  if (treeBusy || !root) return;
+  const leafIdx = Number(leafSelect.value);
+  clearLeafResult();
+  setTreeBusy(true);
+  treeCaption.textContent = `Checking leaf ${leafIdx}…`;
   treeCaption.hidden = false;
-  treeCaption.innerHTML =
-    `<strong>Climbing from leaf ${leafIdx}.</strong> Each level combines the current node with its ` +
-    `authentication-path sibling to compute the parent — repeat until we reach the root.`;
-  await walkAuthPath(treeContainer, treeRoot, authPath, leafIdx, intermediates, (step) => {
+
+  try {
+    const authPath = await getAuthPath(treeLeaves, leafIdx);
+    const leafHash = await sha256Hex(treeLeaves[leafIdx]);
+    const { valid, intermediates } = await verifyAuthPath(leafHash, leafIdx, authPath, root.hash);
+
+    // Followable, narrated single-path walk: static tree, one edge lit per level,
+    // with the running computed hash shown next to the highlight.
+    treeCaption.hidden = false;
     treeCaption.innerHTML =
-      `<strong>${step.isRoot ? 'Final level' : 'Level ' + step.level}:</strong> ` +
-      `SHA-256( ${step.siblingIsRight ? 'node ‖ sibling' : 'sibling ‖ node'} ) → ` +
-      `<span class="caption-hash">${step.parentHash.substring(0, 24)}…</span>` +
-      (step.isRoot ? '  — this is the computed root.' : '');
-  });
-  btnVerifyLeaf.disabled = false;
+      `<strong>Climbing from leaf ${leafIdx}.</strong> Each level combines the current node with its ` +
+      `authentication-path sibling to compute the parent — repeat until we reach the root.`;
+    await walkAuthPath(treeContainer, root, authPath, leafIdx, intermediates, (step) => {
+      treeCaption.innerHTML =
+        `<strong>${step.isRoot ? 'Final level' : 'Level ' + step.level}:</strong> ` +
+        `SHA-256( ${step.siblingIsRight ? 'node ‖ sibling' : 'sibling ‖ node'} ) → ` +
+        `<span class="caption-hash">${step.parentHash.substring(0, 24)}…</span>` +
+        (step.isRoot ? '  — this is the computed root.' : '');
+    });
 
-  let html = `<strong>Leaf ${leafIdx} verification: </strong>`;
-  html += valid
-    ? `<span class="badge badge-valid">ROOT MATCHES</span>`
-    : `<span class="badge badge-invalid">MISMATCH</span>`;
-  html += `\n\n<strong>Authentication path (sibling hashes):</strong>\n`;
-  authPath.forEach((h, i) => { html += `  Level ${i}: ${h.substring(0, 16)}…\n`; });
-  html += `\n<strong>Intermediate computations:</strong>\n`;
-  intermediates.forEach((h, i) => { html += `  Step ${i}: ${h.substring(0, 16)}…\n`; });
-  html += `\n<strong>Computed root:</strong> ${intermediates[intermediates.length - 1].substring(0, 32)}…`;
-  html += `\n<strong>Expected root:</strong> ${treeRoot.hash.substring(0, 32)}…`;
+    let html = `<strong>Leaf ${leafIdx} verification: </strong>`;
+    html += valid
+      ? `<span class="badge badge-valid">ROOT MATCHES</span>`
+      : `<span class="badge badge-invalid">MISMATCH</span>`;
+    html += `\n\n<strong>Authentication path (sibling hashes):</strong>\n`;
+    authPath.forEach((h, i) => { html += `  Level ${i}: ${h.substring(0, 16)}…\n`; });
+    html += `\n<strong>Intermediate computations:</strong>\n`;
+    intermediates.forEach((h, i) => { html += `  Step ${i}: ${h.substring(0, 16)}…\n`; });
+    html += `\n<strong>Computed root:</strong> ${intermediates[intermediates.length - 1].substring(0, 32)}…`;
+    html += `\n<strong>Expected root:</strong> ${root.hash.substring(0, 32)}…`;
 
-  treeVerifyOutput.innerHTML = html;
-  treeVerifyOutput.classList.remove('hidden');
+    treeVerifyOutput.innerHTML = html;
+    treeVerifyOutput.classList.remove('hidden');
+  } catch {
+    treeCaption.textContent = 'Could not finish the path check. Try again.';
+  } finally {
+    setTreeBusy(false);
+  }
 });
 
 // ─── TAB 3: WOTS+ ───

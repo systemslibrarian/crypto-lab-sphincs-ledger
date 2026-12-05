@@ -261,7 +261,7 @@
         <section id="tab-tree" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-tree">
           <div class="card">
             <h2>SHA-256 Merkle Tree</h2>
-            <p class="muted">A real SHA-256 Merkle tree computed in your browser. Select a leaf to highlight its authentication path.</p>
+            <p class="muted">This classroom tree hashes leaf bytes and ordered pairs of child hashes with SHA-256. Select a leaf to highlight its authentication path. SLH-DSA uses XMSS, which derives its leaves from WOTS+ public keys and includes a public seed and a node address in its internal hashing.</p>
             <div class="controls-row">
               <label for="tree-leaves">Number of leaves:</label>
               <select id="tree-leaves" aria-label="Select number of leaves for the Merkle tree">
@@ -271,11 +271,11 @@
               </select>
               <button id="btn-build-tree" class="btn-primary" aria-label="Build a new Merkle tree">Build Tree</button>
             </div>
-            <div id="tree-container" role="img" tabindex="0" aria-label="Merkle tree visualization (scrollable)"></div>
+            <div id="tree-container" hidden role="img" tabindex="0" aria-label="Merkle tree visualization (scrollable)"></div>
             <div id="tree-caption" class="viz-caption" role="status" aria-live="polite" hidden></div>
             <div class="controls-row">
               <label for="leaf-select">Select leaf to verify:</label>
-              <select id="leaf-select" aria-label="Select a leaf node to verify"></select>
+              <select id="leaf-select" disabled aria-label="Select a leaf node to verify"></select>
               <button id="btn-verify-leaf" class="btn-secondary" disabled aria-label="Verify the selected leaf's authentication path">Verify Leaf</button>
             </div>
             <div id="tree-verify-output" class="output hidden" role="status" aria-live="polite" aria-label="Leaf verification result"></div>
