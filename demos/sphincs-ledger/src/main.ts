@@ -1148,11 +1148,13 @@ let ledgerBusy = false;
 
 function renderLedger() {
   ledgerEntries.innerHTML = '';
+  ledgerEntries.setAttribute('aria-busy', String(ledgerBusy));
   for (const button of ledgerButtons) button.disabled = ledgerBusy;
   for (const button of [btnLedgerTamper, btnLedgerMetadata, btnLedgerRemove, btnLedgerReplaceKey]) {
     button.disabled = ledgerBusy || ledger.entries.length === 0;
   }
   btnLedgerReverse.disabled = ledgerBusy || ledger.entries.length < 2;
+  btnLedgerVerify.disabled = ledgerBusy || ledger.entries.length === 0;
   if (ledger.entries.length === 0) {
     ledgerEntries.innerHTML = '<p class="muted">No entries yet. Add one above.</p>';
     return;
@@ -1160,9 +1162,13 @@ function renderLedger() {
 
   for (const entry of ledger.entries) {
     const div = document.createElement('div');
-    div.className = `ledger-entry${entry.valid === false ? ' invalid' : ''}`;
-    const badgeClass = entry.valid === true ? 'badge-valid' : entry.valid === false ? 'badge-invalid' : '';
-    const verdict = entry.valid === true ? 'VALID MESSAGE SIGNATURE' : entry.valid === false ? 'INVALID MESSAGE SIGNATURE' : 'NOT VERIFIED';
+    const valid = ledgerBusy ? null : entry.valid;
+    div.className = `ledger-entry${valid === false ? ' invalid' : ''}`;
+    const badgeClass = valid === true ? 'badge-valid' : valid === false ? 'badge-invalid' : '';
+    const verdict = ledgerBusy ? 'CHECKING SIGNATURE'
+      : valid === true ? 'VALID MESSAGE SIGNATURE'
+      : valid === false ? 'INVALID MESSAGE SIGNATURE'
+      : 'NOT VERIFIED';
     // An absent author or message is rendered as italic muted chrome, never as
     // content, so it cannot be confused with a writer who typed those words.
     // The byte count says what the signature actually covers.
@@ -1199,6 +1205,8 @@ renderLedger();
 async function runLedgerAction(action: () => void | Promise<void>, explanation = ''): Promise<void> {
   if (ledgerBusy) return;
   ledgerBusy = true;
+  ledgerTamperExpl.textContent = '';
+  ledgerTamperExpl.classList.add('hidden');
   renderLedger();
   ledgerSpinner.classList.remove('hidden');
   let result: Awaited<ReturnType<Ledger['verifyAll']>> | null = null;

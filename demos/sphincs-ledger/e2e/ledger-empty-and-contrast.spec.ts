@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 /**
@@ -145,4 +146,32 @@ test('every text layer of a populated Ledger entry clears its SC 1.4.3 ratio', a
     .map((r) => `${r.state} ${r.sel}: ${r.color} on ${r.bg} = ${r.ratio}:1, needs ${r.required}:1`);
   expect(failures, `Ledger text below its SC 1.4.3 ratio\n${failures.join('\n')}`).toEqual([]);
   void MIN_NORMAL; void MIN_LARGE;
+});
+
+test('the Ledger retires checked badges while verification is pending', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('');
+  await page.click('#tab-btn-ledger');
+  const verify = page.locator('#btn-ledger-verify');
+  await addEntry(page, 'Dana', 'Library note');
+  const entries = page.locator('#ledger-entries');
+  await expect(entries.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+
+  // Measure the pending display before a fast local verifier can finish.
+  const pending = await verify.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    const entries = document.getElementById('ledger-entries')!;
+    return { badge: entries.querySelector('.badge')?.textContent, busy: entries.getAttribute('aria-busy') };
+  });
+  expect(pending).toEqual({ badge: 'CHECKING SIGNATURE', busy: 'true' });
+  await expect(entries.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+  await expect(entries).toHaveAttribute('aria-busy', 'false');
+  await expect(entries).toContainText('1 valid, 0 invalid out of 1 present entries');
+  const { violations } = await new AxeBuilder({ page }).include('#ledger-entries')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await page.locator('#btn-ledger-clear').click();
+  await expect(verify).toBeDisabled();
+  await expect(entries).toContainText('No entries yet.');
+  await expect(entries.locator('.badge')).toHaveCount(0);
 });
