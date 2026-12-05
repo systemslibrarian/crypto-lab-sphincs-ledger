@@ -280,7 +280,7 @@ btnGenerate.addEventListener('click', async () => {
       `<strong>Keygen:</strong> ${tKeygen.toFixed(1)} ms\n` +
       `<strong>Signing:</strong> ${tSign.toFixed(1)} ms\n\n` +
       `<strong>Public key (${keyPair.publicKey.length} B):</strong>\n${bytesToHex(keyPair.publicKey).substring(0, 64)}…\n\n` +
-      `<strong>Private key (${keyPair.privateKey.length} B):</strong> <span class="text-danger">[never transmitted]</span>\n${bytesToHex(keyPair.privateKey).substring(0, 64)}…\n\n` +
+      `<strong>Private key (${keyPair.privateKey.length} B):</strong> Bytes hidden.\n\n` +
       `<strong>Signature (${sig.length.toLocaleString()} B):</strong>\n${bytesToHex(sig).substring(0, 80)}…`;
     signOutput.classList.remove('hidden');
 
@@ -314,7 +314,7 @@ btnVerify.addEventListener('click', async () => {
   if (revision !== signingRevision) return;
   const elapsed = performance.now() - t0;
   verifyOutput.innerHTML = valid
-    ? `<span class="badge badge-valid">VERIFIED</span> in ${elapsed.toFixed(1)} ms — the signature is authentic.`
+    ? `<span class="badge badge-valid">VERIFIED</span> in ${elapsed.toFixed(1)} ms — the signature verifies for ${currentMessage.length} message bytes under the generated public key.`
     : `<span class="badge badge-invalid">FAILED</span> in ${elapsed.toFixed(1)} ms — verification rejected.`;
   verifyOutput.classList.remove('hidden');
 });

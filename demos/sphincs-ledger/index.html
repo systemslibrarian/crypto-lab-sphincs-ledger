@@ -228,14 +228,14 @@
 
             <div class="panel card">
               <h2>Verify</h2>
-              <p class="muted">After signing, verify the signature to confirm authenticity.</p>
+              <p class="muted">Check the signature against the exact message and the public key generated in this tab. Identifying a signer requires a trusted link between the public key and that signer.</p>
               <button id="btn-verify" class="btn-secondary" disabled aria-label="Verify the current signature">Verify Signature</button>
               <div id="verify-output" class="output hidden" role="status" aria-live="polite" aria-label="Verification result"></div>
 
               <h3>Tamper Test</h3>
-              <p class="muted">Flip a single byte to see verification fail.</p>
-              <button id="btn-tamper-sig" class="btn-danger" disabled aria-label="Flip one byte in the signature and re-verify">Flip Byte in Signature</button>
-              <button id="btn-tamper-msg" class="btn-danger" disabled aria-label="Flip one byte in the message and re-verify">Flip Byte in Message</button>
+              <p class="muted">Flip one bit in the first byte and check the result.</p>
+              <button id="btn-tamper-sig" class="btn-danger" disabled aria-label="Flip one bit in the signature and re-verify">Flip Bit in Signature</button>
+              <button id="btn-tamper-msg" class="btn-danger" disabled aria-label="Flip one bit in the message and re-verify">Flip Bit in Message</button>
               <div id="tamper-output" class="output hidden" role="alert" aria-live="assertive" aria-label="Tamper test result"></div>
             </div>
           </div>
