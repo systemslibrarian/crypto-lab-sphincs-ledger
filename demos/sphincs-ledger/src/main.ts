@@ -1318,7 +1318,7 @@ document.getElementById('security-content')!.innerHTML = `
       resilience. An arbitrary pair of colliding hash inputs does not by itself yield an SLH-DSA
       signature forgery. <a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205 §11 and Table 2</a>
       classify the 128, 192 and 256 parameter families in NIST security categories 1, 3 and 5,
-      respectively, for signature unforgeability under the standard’s signing-volume condition.
+      respectively, for signature unforgeability when a key pair signs at most 2<sup>64</sup> messages.
     </div>
   </div>
 

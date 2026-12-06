@@ -532,6 +532,7 @@
         <section class="panel" id="limited-signature-use" aria-labelledby="budget-heading">
           <h2 id="budget-heading">Draft SLH-DSA tradeoff: signatures per key</h2>
           <p><a href="https://csrc.nist.gov/pubs/sp/800/230/ipd" target="_blank" rel="noopener noreferrer">NIST SP 800-230, initial public draft (13 April 2026)</a> proposes six additional limited-use parameter sets with smaller signatures and faster verification, subject to a <strong>2²⁴-signature lifetime limit per key</strong>. The comment period closed 12 June; this is still a draft, not general-purpose approval.</p>
+          <p id="fips-signing-volume"><a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205 §11</a> gives the security-strength claims for its original parameter sets when each key pair signs at most 2<sup>64</sup> messages. This calculator uses the separate draft lifetime cap of 2<sup>24</sup> signatures per key.</p>
           <div class="budget-controls">
             <label>Daily signatures across all workers <input id="budget-daily" type="number" min="0" step="1" value="1000"></label>
             <label>Years of use (365 days each) <input id="budget-years" type="number" min="1" step="1" value="10"></label>

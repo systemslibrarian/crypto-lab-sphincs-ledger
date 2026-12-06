@@ -166,3 +166,22 @@ test('repeat leaf selection is allowed for, and 2^h-prime counts one tree', asyn
   expect(params).toContain('WOTS+ leaves per XMSS tree');
   expect(params).not.toContain('WOTS+ leaves per layer');
 });
+
+test('the signature budget applies the draft limit rather than the FIPS 205 security condition', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const section = page.locator('#limited-signature-use');
+  await expect(section.locator('#fips-signing-volume sup')).toHaveText(['64', '24']);
+  await expect(section.locator('#fips-signing-volume')).toContainText('separate draft lifetime cap');
+  await section.getByLabel('Daily signatures across all workers').fill('100000');
+  await section.getByLabel('Years of use', { exact: false }).fill('1');
+  const result = section.getByRole('status');
+  await expect(result).toContainText('36,500,000 signatures');
+  await expect(result).toContainText('Budget exceeded');
+  await section.getByLabel('Independently managed keys').fill('3');
+  await expect(result).toContainText('12,166,667');
+  await expect(result).toContainText('Within this modeled budget');
+  const axe = await new AxeBuilder({ page }).include('#limited-signature-use')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+});
