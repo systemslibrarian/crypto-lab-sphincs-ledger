@@ -1401,26 +1401,29 @@ document.getElementById('security-content')!.innerHTML = `
 
 // ─── TAB 6: Comparison ───
 document.getElementById('compare-content')!.innerHTML = `
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Signature and public-key sizes"><table>
     <thead>
       <tr>
         <th>Scheme</th>
         <th>Public Key</th>
         <th>Signature</th>
-        <th>Quantum Safe</th>
+        <th>Design family</th>
         <th>Assumption</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td>RSA-2048</td><td>256 B</td><td>256 B</td><td class="text-danger">No</td><td>Factoring</td></tr>
-      <tr><td>Ed25519</td><td>32 B</td><td>64 B</td><td class="text-danger">No</td><td>ECDLP</td></tr>
-      <tr><td>ML-DSA-44</td><td>1,312 B</td><td>2,420 B</td><td class="text-success">Yes</td><td>LWE (lattice)</td></tr>
-      <tr><td>SLH-DSA-128s</td><td>32 B</td><td>7,856 B</td><td class="text-success">Yes</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-128f</td><td>32 B</td><td>17,088 B</td><td class="text-success">Yes</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-256s</td><td>64 B</td><td>29,792 B</td><td class="text-success">Yes</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-256f</td><td>64 B</td><td>49,856 B</td><td class="text-success">Yes</td><td>Hash only</td></tr>
+      <tr><td>RSA-2048</td><td>256 B modulus + public exponent</td><td>256 B</td><td class="text-danger">Classical</td><td>Factoring</td></tr>
+      <tr><td>Ed25519</td><td>32 B</td><td>64 B</td><td class="text-danger">Classical</td><td>ECDLP</td></tr>
+      <tr><td>ML-DSA-44</td><td>1,312 B</td><td>2,420 B</td><td class="text-success">Post-quantum</td><td>MLWE and SelfTargetMSIS</td></tr>
+      <tr><td>SLH-DSA-128s</td><td>32 B</td><td>7,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-128f</td><td>32 B</td><td>17,088 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-256s</td><td>64 B</td><td>29,792 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-256f</td><td>64 B</td><td>49,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
     </tbody>
   </table></div>
+  <p class="muted">Sizes exclude certificates and protocol framing. The RSA public-key length depends on encoding and includes both the modulus and exponent
+    (<a href="https://www.rfc-editor.org/rfc/rfc8017.html#section-3.1">RFC 8017 §3.1</a>).
+    See <a href="https://doi.org/10.6028/NIST.FIPS.204">FIPS 204 §3.2</a> for ML-DSA’s assumptions.</p>
 `;
 
 // ─── Speed chart ───

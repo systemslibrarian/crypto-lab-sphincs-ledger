@@ -185,3 +185,18 @@ test('the signature budget applies the draft limit rather than the FIPS 205 secu
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);
 });
+
+test('comparison separates RSA modulus width from the key and names ML-DSA assumptions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.getByRole('tab', { name: 'vs RSA / Dilithium' }).click();
+  const comparison = page.getByRole('region', { name: 'Signature and public-key sizes' });
+  await comparison.focus();
+  await expect(comparison).toBeFocused();
+  await expect(comparison.getByRole('row', { name: /RSA-2048/ })).toContainText('256 B modulus + public exponent');
+  await expect(comparison.getByRole('row', { name: /ML-DSA-44/ })).toContainText('MLWE and SelfTargetMSIS');
+  await expect(comparison.getByRole('row', { name: /SLH-DSA-128f/ })).toContainText('17,088 B');
+  const scan = await new AxeBuilder({ page }).include('#tab-compare')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
