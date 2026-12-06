@@ -66,7 +66,7 @@ function renderTreeGlyph(tree: ForsResult['trees'][number], t: number): SVGSVGEl
     rect.setAttribute('stroke-width', '0.75');
     if (selected) {
       const ttl = document.createElementNS(SVGNS, 'title');
-      ttl.textContent = `Revealed FORS secret · real leaf ${tree.leafIndex} of ${t}\n${bytesToHex(tree.secret)}`;
+      ttl.textContent = `Revealed teaching secret · reduced leaf ${tree.reducedLeafIndex}\n${bytesToHex(tree.secret)}`;
       rect.appendChild(ttl);
     }
     svg.appendChild(rect);
@@ -130,8 +130,8 @@ export function renderFors(
   digestPanel.className = 'output';
   digestPanel.style.whiteSpace = 'normal';
   digestPanel.innerHTML =
-    `<strong>Step 1 — randomized message digest (pedagogical H_msg = MGF1-SHA-256)</strong>\n` +
-    `<span class="muted">SHA-256(R ‖ message) → expanded to ${params.forsMdBytes} bytes ` +
+    `<strong>Step 1 — teaching digest with a fixed example randomizer</strong>\n` +
+    `<span class="muted">SHA-256(R ‖ message) → MGF1-SHA-256 expands this to ${params.forsMdBytes} bytes ` +
     `(⌈k·a/8⌉ = ⌈${params.k}·${params.a}/8⌉):</span>\n` +
     `<code style="word-break:break-all">${bytesToHex(result.digest.mdBytes)}</code>\n\n` +
     `<strong>Step 2 — base_2b split (FIPS 205 Alg 4):</strong> ` +
@@ -151,8 +151,8 @@ export function renderFors(
     chip.style.background = light ? '#fef3c7' : '#422006';
     chip.style.color = light ? '#92400e' : '#fcd34d';
     chip.style.fontFamily = 'monospace';
-    chip.textContent = `T${i}:${idx}`;
-    chip.title = `Tree ${i} selects leaf ${idx} of ${params.t}`;
+    chip.textContent = `T${i}: ${idx} → ${result.trees[i].reducedLeafIndex}`;
+    chip.title = `Tree ${i}: full-size index ${idx} maps to reduced leaf ${result.trees[i].reducedLeafIndex}`;
     chipWrap.appendChild(chip);
   });
   container.appendChild(chipWrap);
@@ -162,10 +162,9 @@ export function renderFors(
   treesHeading.className = 'muted';
   treesHeading.style.marginTop = '8px';
   treesHeading.innerHTML =
-    `<strong>Step 3 — reveal selected leaf + auth path per tree, recompute k roots.</strong> ` +
-    `Trees drawn at reduced height ${result.reducedHeight} ` +
-    `(real a=${params.a}, t=${params.t.toLocaleString()} — too many leaves to draw literally; ` +
-    `the amber leaf's label shows its REAL index/t).`;
+    `<strong>Step 3 — select a leaf in each fixed teaching tree.</strong> ` +
+    `These height-${result.reducedHeight} trees map each full-size index to its remainder modulo ` +
+    `${2 ** result.reducedHeight}. A different digest can select a different leaf. The tree roots stay fixed.`;
   container.appendChild(treesHeading);
 
   const grid = document.createElement('div');
@@ -176,7 +175,7 @@ export function renderFors(
   grid.style.justifyContent = 'center';
   grid.setAttribute('role', 'img');
   grid.setAttribute('aria-label',
-    `${params.k} FORS trees, each ${params.t.toLocaleString()} leaves; the selected leaf per tree is ` +
+    `${params.k} reduced teaching trees with ${2 ** result.reducedHeight} leaves each. The selected leaf in each tree is ` +
     `highlighted. Selected leaf indices are listed above as text.`);
   result.trees.forEach((tree) => grid.appendChild(renderTreeGlyph(tree, params.t)));
   container.appendChild(grid);
@@ -186,9 +185,8 @@ export function renderFors(
   pkPanel.className = 'output';
   pkPanel.style.whiteSpace = 'normal';
   pkPanel.innerHTML =
-    `<strong>Step 4 — FORS public key</strong> = SHA-256(root₀ ‖ … ‖ root₍ₖ₋₁₎):\n` +
-    `<code style="word-break:break-all">${bytesToHex(result.publicKey)}</code>\n\n` +
-    `<span class="muted">This FORS public key is the message signed by the bottom-layer ` +
-    `XMSS/WOTS+ leaf of the hypertree (see the Hypertree tab).</span>`;
+    `<strong>Step 4 — Teaching FORS public key</strong> = SHA-256(root₀ ‖ … ‖ root₍ₖ₋₁₎):\n` +
+    `<code data-testid="teaching-fors-key" style="word-break:break-all">${bytesToHex(result.publicKey)}</code>\n\n` +
+    `<span class="muted">This value stays fixed for this teaching seed and parameter set. In SLH-DSA, the FORS public key for the selected address feeds the bottom XMSS layer.</span>`;
   container.appendChild(pkPanel);
 }

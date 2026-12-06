@@ -53,3 +53,36 @@ test('editing a message clears finished and in-flight FORS comparisons', async (
   await expect(compare).toBeEnabled();
   await expect(result).toBeEmpty();
 });
+
+
+test('different messages select leaves in one fixed FORS teaching forest', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  await page.locator('#tab-btn-fors').click();
+  const input = page.locator('#fors-message');
+  const build = page.locator('#btn-fors-build');
+  const output = page.locator('#fors-output');
+  await build.click();
+  const first = await output.locator('code').last().innerText();
+  const firstIndices = await output.locator('.badge').allTextContents();
+  await input.fill('The same forest with a different message.');
+  await expect(output).toBeEmpty();
+  await build.click();
+  const key = output.getByTestId('teaching-fors-key');
+  await expect(key).toHaveText(first);
+  expect(await output.locator('.badge').allTextContents()).not.toEqual(firstIndices);
+  await expect(output).toContainText('The tree roots stay fixed');
+
+  const axe = await new AxeBuilder({ page }).include('#tab-fors')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('#btn-fors-build')!.click();
+    const select = document.querySelector<HTMLSelectElement>('#fors-param')!;
+    select.value = 'sha2-256f';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(build).toBeEnabled();
+  await expect(output).toBeEmpty();
+});

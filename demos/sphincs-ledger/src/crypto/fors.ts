@@ -13,7 +13,8 @@
 // or hash literally), and H_msg is modeled with SHA-256 + MGF1 rather than the
 // full FIPS 205 transcript hash. Both reductions are surfaced in the UI.
 
-import { sha256, concatBytes } from './hash';
+import { buildMerkleTree } from './merkle';
+import { sha256, concatBytes, hexToBytes } from './hash';
 
 // ── base_2b — FIPS 205 Algorithm 4 ───────────────────────────────────────────
 // Converts a byte string X into `outLen` integers, each `b` bits wide, consuming
@@ -97,7 +98,7 @@ export async function computeForsIndices(
 export interface ForsTreeResult {
   treeIndex: number;
   leafIndex: number;       // REAL index in [0, t) selected by the digest
-  secret: Uint8Array;      // revealed FORS secret sk[treeIndex][leafIndex]
+  secret: Uint8Array;      // revealed teaching secret at reducedLeafIndex
   leaf: Uint8Array;        // F(secret) — the leaf node
   root: Uint8Array;        // root over a REDUCED tree of height aDisplay
   reducedHeight: number;   // aDisplay actually built (≤ a)
@@ -114,7 +115,8 @@ export interface ForsResult {
 // Build a reduced FORS over the selected indices and derive the FORS public key.
 // `skSeed` deterministically derives every secret so the result is reproducible.
 // Trees are built at height `aDisplay = min(a, maxDrawHeight)` so they can be both
-// hashed and drawn; the REAL index/height are reported alongside.
+// hashed and drawn; the full-size index and height are reported alongside. The
+// teaching leaves depend only on the seed and address, independent of the digest.
 export async function buildFors(
   digest: ForsDigest,
   skSeed: Uint8Array,
@@ -129,34 +131,21 @@ export async function buildFors(
     const leafIndex = digest.indices[i];
     const reducedLeafIndex = leafIndex % reducedT;
 
-    // sk[i][leafIndex] = PRF(skSeed, i, leafIndex)  (modeled with SHA-256)
-    const secret = await sha256(
-      concatBytes(skSeed, u32(i), u32(leafIndex))
+    const secrets = await Promise.all(
+      Array.from({ length: reducedT }, (_, index) =>
+        sha256(concatBytes(skSeed, u32(i), u32(index)))
+      )
     );
-    const leaf = await sha256(secret); // FORS leaf = F(sk)
-
-    // Build a reduced Merkle tree of `reducedT` deterministic leaves with our
-    // real leaf placed at reducedLeafIndex, then take the root.
-    let layer: Uint8Array[] = [];
-    for (let j = 0; j < reducedT; j++) {
-      layer.push(
-        j === reducedLeafIndex ? leaf : await sha256(concatBytes(skSeed, u32(i), u32(0xffff0000 + j)))
-      );
-    }
-    while (layer.length > 1) {
-      const next: Uint8Array[] = [];
-      for (let j = 0; j < layer.length; j += 2) {
-        next.push(await sha256(concatBytes(layer[j], layer[j + 1])));
-      }
-      layer = next;
-    }
+    const secret = secrets[reducedLeafIndex];
+    const leaf = await sha256(secret);
+    const root = await buildMerkleTree(secrets);
 
     trees.push({
       treeIndex: i,
       leafIndex,
       secret,
       leaf,
-      root: layer[0],
+      root: hexToBytes(root.hash),
       reducedHeight: aDisplay,
       reducedLeafIndex,
     });

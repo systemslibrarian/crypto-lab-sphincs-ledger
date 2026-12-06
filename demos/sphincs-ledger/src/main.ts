@@ -924,12 +924,23 @@ function renderForsParamsCard() {
     <span class="label">Source</span><span class="value">noble PARAMS (real)</span>
   `;
 }
-forsParam.addEventListener('change', renderForsParamsCard);
+let forsRevision = 0;
+function clearForsOutput() {
+  forsRevision++;
+  forsOutput.replaceChildren();
+}
+forsParam.addEventListener('change', () => {
+  clearForsOutput();
+  renderForsParamsCard();
+});
+forsMessage.addEventListener('input', clearForsOutput);
 renderForsParamsCard();
 
 btnForsBuild.addEventListener('click', async () => {
   const set = forsParam.value as SphincsParamSet;
   const p = getStructuralParams(set);
+  clearForsOutput();
+  const revision = forsRevision;
   btnForsBuild.disabled = true;
   try {
     const msg = new TextEncoder().encode(forsMessage.value);
@@ -938,7 +949,9 @@ btnForsBuild.addEventListener('click', async () => {
     const skSeed = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('fors-demo-sk:' + set));
     const digest = await computeForsIndices(msg, R, p.k, p.a);
     const result = await buildFors(digest, new Uint8Array(skSeed), p.a);
-    renderFors(forsOutput, result, { k: p.k, a: p.a, t: p.t, forsMdBytes: p.forsMdBytes, set });
+    if (revision === forsRevision) {
+      renderFors(forsOutput, result, { k: p.k, a: p.a, t: p.t, forsMdBytes: p.forsMdBytes, set });
+    }
   } finally {
     btnForsBuild.disabled = false;
   }

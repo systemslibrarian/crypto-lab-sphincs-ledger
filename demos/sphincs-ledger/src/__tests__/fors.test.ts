@@ -3,7 +3,7 @@
 //   • base_2b digest→index bit-slicing (FIPS 205 Algorithm 4), incl. its guard
 //   • MGF1-SHA-256 counter-mode expansion (RFC 8017)
 //   • computeForsIndices: k indices in range, deterministic, randomizer-sensitive
-//   • buildFors: real selected leaf sits at the reduced index and feeds the root
+//   • buildFors: fixed reduced-tree roots, with independently selected leaves
 //   • the illustrative few-time-security margin (monotone, bounded, edge cases)
 
 import { describe, it, expect } from 'vitest';
@@ -105,7 +105,7 @@ describe('computeForsIndices', () => {
 });
 
 describe('buildFors (reduced pedagogical tree)', () => {
-  it('places the real selected leaf at reducedLeafIndex and derives one root per tree', async () => {
+  it('maps the full-size index to a selected teaching leaf and derives one root per tree', async () => {
     const k = 6;
     const a = 12;
     const digest = await computeForsIndices(
@@ -133,6 +133,20 @@ describe('buildFors (reduced pedagogical tree)', () => {
     // FORS public key = SHA-256(root_0 || … || root_{k-1}).
     const expectedPk = await sha256(concatBytes(...result.trees.map((t) => t.root)));
     expect(Array.from(result.publicKey)).toEqual(Array.from(expectedPk));
+  });
+
+  it('keeps reduced roots fixed when digest indices change', async () => {
+    const seed = new Uint8Array(32).fill(42);
+    const digest = await computeForsIndices(new TextEncoder().encode('classroom example'), new Uint8Array(16), 2, 5);
+    const changed = { ...digest, indices: digest.indices.map(index => (index + 1) % 32) };
+    const first = await buildFors(digest, seed, 5, 2);
+    const second = await buildFors(changed, seed, 5, 2);
+    expect(second.trees.map(tree => tree.root)).toEqual(first.trees.map(tree => tree.root));
+    expect(second.trees.map(tree => tree.secret)).not.toEqual(first.trees.map(tree => tree.secret));
+    expect(second.publicKey).toEqual(first.publicKey);
+    expect(Buffer.from(first.publicKey).toString('hex')).toBe(
+      '43a7d39ba038c47d7ae98f90580199d0e6e8d8824285aee8188097bc98aaeed8'
+    );
   });
 
   it('is deterministic in skSeed and sensitive to it', async () => {
