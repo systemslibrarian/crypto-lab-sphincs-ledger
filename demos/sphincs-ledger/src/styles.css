@@ -887,6 +887,7 @@ fieldset {
 }
 [data-theme='light'] .peek-step .peek-step-num { color: #fff; }
 .peek-step a { color: var(--primary-hover); text-decoration: underline; }
+.peek-step code { overflow-wrap: anywhere; }
 
 #peek-schematic { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 #peek-schematic svg, #collision-coverage svg { max-width: 100%; height: auto; }

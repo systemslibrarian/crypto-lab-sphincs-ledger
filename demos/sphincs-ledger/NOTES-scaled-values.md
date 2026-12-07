@@ -42,8 +42,9 @@ under "Honesty Notes / KNOWN-GAPS".
 - **What:** The FORS portion of the message digest is modeled as
   `MGF1-SHA-256(SHA-256(R ‖ message))`, expanded to `⌈k·a/8⌉` bytes.
 - **Why real differs:** FIPS 205's `H_msg` is a longer transcript hash over
-  `R ‖ PK.seed ‖ PK.root ‖ M`, and SHA-2 sets use MGF1 over SHA-256 (128-bit) or
-  **SHA-512** (192/256-bit). We use SHA-256 uniformly. The MGF1 step is genuinely
+  `R ‖ PK.seed ‖ PK.root ‖ M`. Its MGF1 seed includes R, PK.seed, and the
+  transcript hash. The FIPS 205 SHA-2 sets use SHA-256 for category 1 and
+  SHA-512 for categories 3 and 5 here. The teaching model uses SHA-256 uniformly. The MGF1 step is genuinely
   needed because `k·a` can exceed one SHA-256 block (e.g. 256s: 22×14 = 308 bits
   = 39 bytes > 32).
 - **Labeled:** The digest panel says "pedagogical H_msg = MGF1-SHA-256".
@@ -61,8 +62,9 @@ under "Honesty Notes / KNOWN-GAPS".
 - **What:** Each of the `d` XMSS layers is a triangle glyph, not its `2^h′`
   leaves; one highlighted leaf→root path is illustrative (fixed fraction), not
   derived from a real signature.
-- **Why:** `2^h′` is 8–512 leaves per layer across `d` = 7–22 layers.
-- **Labeled:** Tab intro + the per-layer "2^h′ = N leaves" annotation print the
+- **Why:** `2^h′` counts the leaves in one XMSS tree. Except at the top,
+  each layer contains multiple trees for the relevant addresses.
+- **Labeled:** Tab intro + the "2^h′ = N leaves per XMSS tree" annotation print the
   real counts; the params card shows real `d`, `h`, `h′`.
 - **Where:** `src/visualization/hypertree.ts`.
 

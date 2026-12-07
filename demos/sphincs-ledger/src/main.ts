@@ -185,10 +185,12 @@ let currentParamSet: SphincsParamSet = 'sha2-128f';
 // hypertree schematic and a plain-language pipeline. Noble does not expose the
 // signature's internal indices, so its amber path is explicitly illustrative.
 function renderPeek() {
+  if (!currentSignature) return;
   const p = getStructuralParams(currentParamSet);
+  const randomizer = bytesToHex(currentSignature.subarray(0, p.n));
   renderHypertree(peekSchematic, p, currentParamSet);
   peekSteps.innerHTML =
-    peekStep(1, `Your message (plus a random value) is hashed. Part of that hash selects <strong>one secret leaf in each of the ${p.k} FORS trees</strong> — those revealed secrets, with their authentication paths, are what the signature carries.`, 'fors') +
+    peekStep(1, `The signer derives the ${p.n}-byte randomizer <strong>R</strong> from its secret PRF key, fresh randomness, and the framed message. This signature starts with <code data-testid="signature-r">${randomizer}</code>. The message digest uses R, PK.seed, PK.root, and the framed message. It selects the FORS leaves and the bottom hypertree address.`, 'fors') +
     peekStep(2, `The verifier climbs each revealed leaf and its authentication path to recover <strong>that tree's fixed root</strong>. Only when all ${p.k} roots are in hand are they hashed together into the <strong>FORS public key</strong> (the amber box at the bottom). The selected leaves are signature elements, not the public key itself. FORS is a <em>few-time</em> signature, so reuse degrades gracefully.`, 'fors') +
     peekStep(3, `A single <strong>WOTS+ leaf</strong> in the bottom XMSS tree signs that FORS public key. WOTS+ is <em>one-time</em>, and SLH-DSA is stateless, so nothing stops the digest from selecting the same leaf again. What makes that safe is that a given WOTS+ key always authenticates <em>one fixed value</em> — the FORS or XMSS public key its position determines — so a repeat signs the identical bytes rather than a second, different message.`, 'wots') +
     peekStep(4, `The path then <strong>climbs ${p.d} XMSS layers</strong>: each tree's root is signed by a leaf of the tree above, following the amber line.`, 'hypertree') +
@@ -235,6 +237,7 @@ function clearSigningResult(): void {
   }
   peekCard.hidden = true;
   peekBody.hidden = true;
+  peekSteps.replaceChildren();
   btnPeek.setAttribute('aria-expanded', 'false');
   btnPeek.textContent = 'Show the mechanism';
   signSpinner.classList.add('hidden');
