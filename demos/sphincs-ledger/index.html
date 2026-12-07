@@ -383,8 +383,8 @@
           <div class="card">
             <h2>FORS — Forest Of Random Subsets (FIPS 205 §8)</h2>
             <p class="muted"><strong>In one sentence:</strong> <span class="gloss" title="FORS: a few-time component of SLH-DSA.">FORS</span>
-            hashes your message into <em>k</em> indices, and each index reveals one leaf from its own tree; because it
-            is <em>few-time</em>, reusing the key leaks slowly instead of catastrophically (contrast WOTS+ in step 2).</p>
+            uses <em>k</em> indices from the message digest to select one leaf in each tree. Each tree contributes
+            that leaf’s secret and authentication path. Repeated use of the same FORS key can reveal additional leaf secrets.</p>
             <p class="muted"><strong>Parallel pedagogical reconstruction.</strong> The parameter values
             (k trees, a = tree height, t = 2^a leaves) are read from the real <code>@noble/post-quantum</code> <code>PARAMS</code> table — the
             same library that signs in Tab 1. The trees, digest split, and FORS public key are an independent
@@ -412,8 +412,7 @@
           <div class="card">
             <h2>Hypertree — d Layers of XMSS</h2>
             <p class="muted"><strong>Illustrative structure</strong> using the real d, h, h′ from
-            <code>@noble/post-quantum</code> <code>PARAMS</code>. Each XMSS tree is drawn as a schematic triangle
-            (its 2^h′ leaves are too many to draw literally). The highlighted path climbs from a bottom-layer
+            <code>@noble/post-quantum</code> <code>PARAMS</code>. Each schematic triangle represents an XMSS tree with 2^h′ leaves. The highlighted path climbs from a bottom-layer
             FORS public key to the top root, which is PK.root — one half of the SLH-DSA public key, the other being the public seed PK.seed.</p>
             <div class="controls-row">
               <label for="hypertree-param">Parameter set:</label>

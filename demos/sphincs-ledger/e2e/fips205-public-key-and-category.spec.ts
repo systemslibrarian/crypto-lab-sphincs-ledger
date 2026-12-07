@@ -46,26 +46,31 @@ test('the public key is PK.seed and PK.root, in visible text and in accessible n
 });
 
 test('the signature layout names the randomizer R before FORS and the hypertree', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('');
   await page.click('#tab-btn-hypertree');
   const story = page.locator('#hypertree-sizestory');
   await expect(story).toBeVisible();
 
-  // This tab has its own selector, defaulting to SHA2-128s, so each set is
-  // pinned explicitly and checked against its own FIPS 205 Table 2 total.
-  // Both totals already included R before this change; only the explanation
-  // of them omitted it.
-  //   128f: 16 + 33*(1+6)*16 + 22*(35+3)*16 = 16 + 3,696 + 13,376 = 17,088
-  //   128s: 16 + 14*(1+12)*16 +  7*(35+9)*16 = 16 + 2,912 +  4,928 =  7,856
-  for (const [set, total] of [['sha2-128f', '17,088'], ['sha2-128s', '7,856']] as const) {
+  // FIPS 205 §§5, 6.2, 8.2, 9.2 and Table 2.
+  const examples = [
+    ['sha2-128f', '17,088', '16 B', '3,696 B', '13,376 B', '560 B', '48 B'],
+    ['sha2-128s', '7,856', '16 B', '2,912 B', '4,928 B', '560 B', '144 B'],
+    ['sha2-256f', '49,856', '32 B', '11,200 B', '38,624 B', '2,144 B', '128 B'],
+    ['sha2-256s', '29,792', '32 B', '10,560 B', '19,200 B', '2,144 B', '256 B'],
+  ] as const;
+  for (const [set, total, randomizer, fors, hypertree, wots, path] of examples) {
     await page.selectOption('#hypertree-param', set);
     await expect(story).toContainText(total);
     const text = (await story.innerText()).replace(/\s+/g, ' ');
-    // R is named, and ordered before the FORS and hypertree parts.
     expect(text, set).toMatch(/signature\s*=\s*R\s*\+\s*FORS sig\s*\+/);
-    expect(text, set).toContain('16 B');   // n = 16 for both of these sets
+    expect(text, set).toContain(`${randomizer} + ${fors} + ${hypertree}`);
+    expect(text, set).toContain(`${wots} for WOTS+ + ${path} for the XMSS path`);
     expect(text, set).toContain('randomizer');
   }
+  const scan = await new AxeBuilder({ page }).include('#hypertree-sizestory')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('parameter sets are labelled by NIST category, not by a bare bit count', async ({ page }) => {

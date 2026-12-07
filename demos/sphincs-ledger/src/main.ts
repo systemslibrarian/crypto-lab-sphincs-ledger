@@ -977,14 +977,20 @@ function renderHypertreeAll() {
   `;
   renderHypertree(hypertreeContainer, p, set);
   const sz = PARAM_SIZES[set];
+  const wotsBytes = getWotsDimensions(set).len * p.n;
+  const pathBytes = p.hPrime * p.n;
+  const forsBytes = p.k * (1 + p.a) * p.n;
+  const htBytes = p.d * (wotsBytes + pathBytes);
+  const bytes = (value: number) => value.toLocaleString() + ' B';
   hypertreeSizeStory.innerHTML =
     `<strong>Why the signature is ${sz.signature.toLocaleString()} bytes:</strong>\n` +
     `signature  =  R  +  FORS sig  +  d × (WOTS+ sig + XMSS auth path)\n` +
-    `           =  ${p.n} B  +  FORS(k=${p.k}, a=${p.a})  +  ${p.d} layers × (WOTS+ + ${p.hPrime}-node auth path)\n\n` +
-    `R is the ${p.n}-byte randomizer FIPS 205 places first in the encoded signature; it is easy to forget ` +
-    `because it is not part of the tree climb. Each of the ${p.d} layers contributes one WOTS+ signature plus an h′=${p.hPrime} authentication ` +
-    `path. More layers (f variants, d=${p.d}) → larger, faster signatures; fewer layers (s variants) → ` +
-    `smaller, slower. These are the real ${sz.signature.toLocaleString()}-byte sizes you can reproduce in Tab 1.`;
+    `           =  ${bytes(p.n)}  +  ${bytes(forsBytes)}  +  ${bytes(htBytes)}\n\n` +
+    `R: ${bytes(p.n)} for the randomizer at the start of the signature.\n` +
+    `FORS: ${p.k} trees × one revealed secret and ${p.a} sibling nodes, all ${p.n} bytes each.\n` +
+    `Hypertree: ${p.d} layers × (${bytes(wotsBytes)} for WOTS+ + ${bytes(pathBytes)} for the XMSS path).\n\n` +
+    `Within each security category shown here, the f set uses more layers and a larger signature than ` +
+    `the s set. FORS and XMSS parameters also change. The byte count does not measure signing speed.`;
 }
 hypertreeParam.addEventListener('change', renderHypertreeAll);
 btnHypertreeBuild.addEventListener('click', renderHypertreeAll);
