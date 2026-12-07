@@ -61,6 +61,27 @@ test('a blank message is signed as itself, not as a substituted literal', async 
   await expect(typed.locator('.entry-message .entry-empty')).toHaveCount(0);
 });
 
+test('the Ledger shows exact message byte counts and names NIST categories', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await page.click('#tab-btn-ledger');
+  const selector = page.getByRole('combobox', { name: 'Signature parameter set' });
+  await expect(selector.locator('option')).toHaveText([
+    'SLH-DSA-SHA2-128f (NIST Category 1)', 'SLH-DSA-SHA2-128s (NIST Category 1)',
+    'SLH-DSA-SHA2-256f (NIST Category 5)', 'SLH-DSA-SHA2-256s (NIST Category 5)',
+  ]);
+
+  for (const [message, bytes] of [['é ☕', 6], ['é   ☕', 8], ['   ', 3]] as const) {
+    await addEntry(page, 'Dana', message);
+    const entry = page.locator('#ledger-entries .ledger-entry').last();
+    const display = entry.locator('.entry-message');
+    expect(await display.textContent()).toBe(message);
+    await expect(display).toHaveCSS('white-space', 'pre-wrap');
+    await expect(entry.locator('.entry-meta')).toContainText(`Signature scope: ${bytes} UTF-8 bytes`);
+    await expect(entry.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+  }
+});
+
 test('every text layer of a populated Ledger entry clears its SC 1.4.3 ratio', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('');

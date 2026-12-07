@@ -490,6 +490,8 @@ tr:hover td { background: rgba(99, 102, 241, 0.05); }
 
 .ledger-entry .entry-message {
   margin: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .ledger-entry .entry-meta {

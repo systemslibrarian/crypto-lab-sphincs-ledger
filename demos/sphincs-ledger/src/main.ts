@@ -1209,7 +1209,7 @@ function renderLedger() {
       <div class="entry-message">${messageLabel}</div>
       <div class="entry-meta">
         ${escapeHtml(entry.timestamp)} (unsigned time) · ${escapeHtml(entry.paramSet)} · sig: ${entry.signature.length.toLocaleString()} B · ${bytesToHex(entry.signature).substring(0, 24)}…
-        <br>Signature scope: message bytes under this entry's supplied public key; no trusted author binding.
+        <br>Signature scope: ${messageBytes} UTF-8 ${messageBytes === 1 ? 'byte' : 'bytes'} under this entry's supplied public key; no trusted author binding.
       </div>
     `;
     ledgerEntries.appendChild(div);
