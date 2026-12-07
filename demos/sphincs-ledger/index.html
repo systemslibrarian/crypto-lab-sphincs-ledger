@@ -216,7 +216,11 @@
               <div id="param-info" class="info-card" role="status" aria-label="Parameter set details"></div>
 
               <label for="message-input">Message to sign:</label>
-              <textarea id="message-input" rows="3" placeholder="Enter a message to sign..." aria-label="Message text to sign">Hello, post-quantum world!</textarea>
+              <textarea id="message-input" rows="3" placeholder="Enter a message to sign..." aria-label="Message text to sign" aria-describedby="message-mode">Hello, post-quantum world!</textarea>
+              <p id="message-mode">This lab uses pure SLH-DSA with an empty context. The library adds
+                <code>00 00</code> before the UTF-8 message for the mode and context length.
+                The verdict counts only the message bytes. See
+                <a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205, Algorithm 22</a>.</p>
 
               <button id="btn-generate" class="btn-primary" aria-label="Generate a new keypair and sign the message">Generate Keypair &amp; Sign</button>
               <div id="sign-spinner" class="spinner hidden" role="status" aria-live="polite">
