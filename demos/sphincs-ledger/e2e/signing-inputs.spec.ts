@@ -38,3 +38,33 @@ test('signing evidence belongs to the current message and parameter set', async 
   await expect(verdict).toContainText('0 message bytes under the generated public key');
   await expect(page.locator('#btn-tamper-msg')).toBeDisabled();
 });
+
+test('keyboard signing shows the full public key and the length of the signature preview', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.locator('#param-select').selectOption('sha2-256f');
+  await page.locator('#message-input').fill('Café 🔒');
+
+  const generate = page.locator('#btn-generate');
+  await generate.focus();
+  await page.keyboard.press('Enter');
+
+  const result = page.getByRole('status', { name: 'Signing result' });
+  const lines = (await result.innerText()).split('\n').filter(Boolean);
+  await expect(result).toContainText('Public key (64 B):');
+  expect(lines).toContainEqual(expect.stringMatching(/^[a-f0-9]{128}$/));
+  await expect(result).toContainText('Signature (49,856 B, first 40 B shown):');
+  expect(lines).toContainEqual(expect.stringMatching(/^[a-f0-9]{80}…$/));
+  await expect(generate).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#tab-sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#btn-verify')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#verify-output')).toContainText('10 message bytes');
+  await page.locator('#message-input').fill('Second message');
+  await expect(result).toBeHidden();
+  await expect(page.locator('#verify-output')).toBeEmpty();
+});

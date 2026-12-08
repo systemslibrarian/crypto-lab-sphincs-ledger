@@ -242,7 +242,7 @@ function clearSigningResult(): void {
   btnPeek.textContent = 'Show the mechanism';
   signSpinner.classList.add('hidden');
   btnVerify.disabled = btnTamperSig.disabled = btnTamperMsg.disabled = true;
-  btnGenerate.disabled = false;
+  btnGenerate.removeAttribute('aria-disabled');
 }
 messageInput.addEventListener('input', clearSigningResult);
 paramSelect.addEventListener('change', () => {
@@ -252,6 +252,7 @@ paramSelect.addEventListener('change', () => {
 updateParamInfo();
 
 btnGenerate.addEventListener('click', async () => {
+  if (btnGenerate.getAttribute('aria-disabled') === 'true') return;
   clearSigningResult();
   const revision = signingRevision;
   const params = paramSelect.value as SphincsParamSet;
@@ -260,7 +261,7 @@ btnGenerate.addEventListener('click', async () => {
 
   signSpinner.classList.remove('hidden');
   signOutput.classList.add('hidden');
-  btnGenerate.disabled = true;
+  btnGenerate.setAttribute('aria-disabled', 'true');
 
   try {
     const t0 = performance.now();
@@ -279,12 +280,13 @@ btnGenerate.addEventListener('click', async () => {
 
     recordSpeed(params, tSign);
 
+    const signaturePreview = sig.subarray(0, 40);
     signOutput.innerHTML =
       `<strong>Keygen:</strong> ${tKeygen.toFixed(1)} ms\n` +
       `<strong>Signing:</strong> ${tSign.toFixed(1)} ms\n\n` +
-      `<strong>Public key (${keyPair.publicKey.length} B):</strong>\n${bytesToHex(keyPair.publicKey).substring(0, 64)}…\n\n` +
+      `<strong>Public key (${keyPair.publicKey.length} B):</strong>\n${bytesToHex(keyPair.publicKey)}\n\n` +
       `<strong>Private key (${keyPair.privateKey.length} B):</strong> Bytes hidden.\n\n` +
-      `<strong>Signature (${sig.length.toLocaleString()} B):</strong>\n${bytesToHex(sig).substring(0, 80)}…`;
+      `<strong>Signature (${sig.length.toLocaleString()} B, first ${signaturePreview.length} B shown):</strong>\n${bytesToHex(signaturePreview)}…`;
     signOutput.classList.remove('hidden');
 
     btnVerify.disabled = false;
@@ -304,7 +306,7 @@ btnGenerate.addEventListener('click', async () => {
   } finally {
     if (revision === signingRevision) {
       signSpinner.classList.add('hidden');
-      btnGenerate.disabled = false;
+      btnGenerate.removeAttribute('aria-disabled');
     }
   }
 });

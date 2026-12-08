@@ -291,7 +291,8 @@ button:disabled {
   border: 1px solid var(--border-strong);
   margin: 12px 0;
 }
-.btn-primary:hover:not(:disabled) { background: #4338ca; }
+.btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #4338ca; }
+.btn-primary[aria-disabled="true"] { cursor: progress; }
 
 .btn-secondary {
   background: var(--surface2);
