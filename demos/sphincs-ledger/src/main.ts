@@ -942,11 +942,13 @@ forsMessage.addEventListener('input', clearForsOutput);
 renderForsParamsCard();
 
 btnForsBuild.addEventListener('click', async () => {
+  if (btnForsBuild.getAttribute('aria-disabled') === 'true') return;
   const set = forsParam.value as SphincsParamSet;
   const p = getStructuralParams(set);
   clearForsOutput();
   const revision = forsRevision;
-  btnForsBuild.disabled = true;
+  btnForsBuild.setAttribute('aria-disabled', 'true');
+  forsOutput.textContent = 'Computing the teaching forest…';
   try {
     const msg = new TextEncoder().encode(forsMessage.value);
     // Deterministic randomizer + sk seed for reproducibility in the demo.
@@ -957,8 +959,10 @@ btnForsBuild.addEventListener('click', async () => {
     if (revision === forsRevision) {
       renderFors(forsOutput, result, { k: p.k, a: p.a, t: p.t, forsMdBytes: p.forsMdBytes, set });
     }
+  } catch {
+    if (revision === forsRevision) forsOutput.textContent = 'Could not compute the teaching forest. Try again.';
   } finally {
-    btnForsBuild.disabled = false;
+    btnForsBuild.removeAttribute('aria-disabled');
   }
 });
 
