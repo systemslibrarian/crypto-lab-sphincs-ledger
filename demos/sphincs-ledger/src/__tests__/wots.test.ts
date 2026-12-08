@@ -53,6 +53,8 @@ describe('reuse detection', () => {
     expect(w.isReuse).toBe(true);
     expect(w.exposedChains).toContain(1);
     expect(w.exposedChains).not.toContain(0);
+    expect(w.warning).toContain('the same WOTS+ address can be selected again');
+    expect(w.warning).toContain('authenticates one fixed FORS public key or XMSS root');
   });
 
   it('does not warn if the same step is revealed twice (no new information)', async () => {

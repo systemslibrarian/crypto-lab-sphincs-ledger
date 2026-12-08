@@ -119,7 +119,7 @@ export function checkReuseWarning(
       `can hash it forward (SHA-256) to reconstruct every higher value on that chain. ` +
       `This demo omits the checksum chains, so that is chain exposure—not by itself ` +
       `a complete WOTS+ signature forgery. Use the control below to derive a higher point. ` +
-      `SPHINCS+ avoids this by using each WOTS+ key exactly once via its hypertree.`,
+      `In SLH-DSA the same WOTS+ address can be selected again. Each address authenticates one fixed FORS public key or XMSS root.`,
     exposedChains,
   };
 }
