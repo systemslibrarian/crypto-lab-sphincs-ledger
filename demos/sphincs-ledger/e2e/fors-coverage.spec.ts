@@ -10,11 +10,13 @@ test('FORS coverage keeps its model and current inputs explicit', async ({ page 
   const margin = page.locator('#collision-margin');
   const coverage = page.locator('#collision-coverage');
   await set.selectOption('sha2-128f');
+  await expect(count).toHaveAccessibleName('Earlier draws (N):');
   await count.fill('1');
   await estimate.click();
   await expect(margin).toContainText('Probability all selections were seen before');
   await expect(margin).toContainText('2^-198.0');
-  await expect(coverage).toContainText('expected');
+  await expect(coverage).toContainText('0.5 of 33 expected matches');
+  await expect(coverage).toHaveAccessibleName('After 1 earlier draw, the fresh leaf is expected to match in about 0.5 of 33 trees.');
   const result = await new AxeBuilder({ page }).include('#tab-collision')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
@@ -24,6 +26,7 @@ test('FORS coverage keeps its model and current inputs explicit', async ({ page 
   await expect(coverage).toBeHidden();
   await estimate.click();
   await expect(margin).toContainText('N=2');
+  await expect(coverage).toHaveAccessibleName('After 2 earlier draws, the fresh leaf is expected to match in about 1.0 of 33 trees.');
   await set.selectOption('sha2-128s');
   await expect(margin).toBeHidden();
   await expect(coverage).toBeHidden();

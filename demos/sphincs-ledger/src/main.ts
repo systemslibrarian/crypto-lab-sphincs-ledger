@@ -1026,6 +1026,7 @@ function clearCollisionEstimate() {
   collisionMargin.textContent = '';
   collisionMargin.classList.add('hidden');
   collisionCoverage.replaceChildren();
+  collisionCoverage.removeAttribute('aria-label');
   collisionCoverage.hidden = true;
 }
 
@@ -1054,9 +1055,9 @@ function renderCoverage(n: number, t: number, k: number) {
   svg.setAttribute('width', String(w));
   svg.setAttribute('height', String(h));
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label',
-    `Of ${k} FORS trees, about ${expectedCovered.toFixed(1)} are expected to be already covered after ${n.toLocaleString()} signatures.`);
+  svg.setAttribute('aria-hidden', 'true');
+  collisionCoverage.setAttribute('aria-label',
+    `After ${n.toLocaleString()} earlier ${n === 1 ? 'draw' : 'draws'}, the fresh leaf is expected to match in about ${expectedCovered.toFixed(1)} of ${k} trees.`);
   // Fill the first `expectedCovered` cells solid amber; the fractional cell partial.
   for (let i = 0; i < k; i++) {
     const r = Math.floor(i / cols), c = i % cols;

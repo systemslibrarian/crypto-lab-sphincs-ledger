@@ -465,11 +465,11 @@
             in N previous draws. The model uses one fixed FORS key and assumes independent, uniform
             selections in each tree and each draw.</p>
             <div class="controls-row">
-              <label for="collision-n">Signatures N:</label>
-              <input id="collision-n" type="number" min="1" max="100000000" value="1000" aria-label="Number of signatures" />
+              <label for="collision-n">Earlier draws (N):</label>
+              <input id="collision-n" type="number" min="1" max="100000000" value="1000" />
               <button id="btn-collision-margin" class="btn-secondary" aria-label="Estimate leaf coverage">Estimate</button>
             </div>
-            <div id="collision-coverage" role="img" tabindex="0" aria-label="Expected FORS tree coverage after N signatures (scrollable)" hidden></div>
+            <div id="collision-coverage" role="img" tabindex="0" hidden></div>
             <div id="collision-margin" class="output hidden" role="status" aria-live="polite" aria-label="Leaf coverage estimate"></div>
           </div>
         </section>

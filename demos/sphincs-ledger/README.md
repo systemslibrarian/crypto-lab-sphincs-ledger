@@ -153,7 +153,7 @@ the `s` sets use **fewer tall** ones:
 | Complete WOTS+ forgery (panel 2) | **Checksum-complete teaching model** — 24-bit digest (6+2=8 chains), real SHA-256 and Winternitz checksum logic, 32-byte chain values and simplified addressing; not a FIPS-conforming WOTS+ implementation. The standard comparison follows the selected signer's n/w: SHA2-128f/s use 128-bit WOTS+ messages (32+3=35 chains); SHA2-256f/s use 256 bits (64+3=67). The verdict is the model's `wotsPlusVerify()` against the honest public key. Digest collisions are reported separately from checksum bypass |
 | FORS trees + public key | **Parallel reconstruction** — our own model (noble exposes no FORS internals); trees drawn/rooted at reduced height, digest modeled with SHA-256 + MGF1 |
 | Hypertree diagram | **Illustrative** — real `d`/`h`/`h′`; XMSS trees drawn as schematic triangles |
-| Collision security margin | **Illustrative estimate** — a rough bound, explicitly not a proof |
+| FORS leaf coverage | **Illustrative estimate** — matches for one fixed key under independent uniform draws |
 | Historical Ledger tab/API | **Independent message signatures** — sessionStorage persistence; unsigned metadata, no authenticated order/completeness, no trusted identity binding, consensus or networking |
 
 ## Honesty Notes / KNOWN-GAPS
@@ -164,7 +164,7 @@ the `s` sets use **fewer tall** ones:
 - **No 192-bit tier.** Only 128- and 256-bit, each in `f` (fast) and `s` (small). This matches the four sets wired to noble in Tab 1.
 - **Display-scaled / reconstructed values** are enumerated in `NOTES-scaled-values.md`. In short: FORS trees are drawn and rooted at a reduced height (real `t` = 64–16,384 leaves is too many to draw or hash literally — the real index/`t` is always printed on the amber leaf); the FORS digest is modeled with SHA-256 + MGF1 rather than the full FIPS 205 transcript hash; XMSS trees in the hypertree are schematic triangles; and the checksum-free WOTS+ model demonstrates derivation of higher values on one exposed chain, not a complete WOTS+ signature forgery. The checksum-complete WOTS+ panel keeps the digit/checksum mechanics, narrows the message digest to 24 bits, and uses 32-byte SHA-256 chain values and simplified addressing. Its standard-width comparison follows the selected signer; these model limits are stated on the page and detailed in §5b of that file.
 - **The WOTS+ search has a finite candidate budget.** A failure records the candidates checked. Reusing a one-time key is unsafe regardless of how that search ends. Two different messages can share the same 24-bit digest, so the panel distinguishes a digest collision from a candidate that satisfies the checksum for a different digest.
-- **The collision security-margin counter is illustrative**, computed as `[1 − (1 − 1/t)^N]^k`. Real SPHINCS+ bounds are tighter and account for randomized `H_msg` and grafting.
+- **The leaf coverage counter** uses `[1 − (1 − 1/t)^N]^k` for the chance that every fresh leaf was selected in an earlier draw. The chart shows the expected number of matching trees. Both calculations assume independent, uniform choices under one fixed FORS key. SLH-DSA selects a FORS key by address and also verifies the hypertree signature.
 
 ## Stack
 
