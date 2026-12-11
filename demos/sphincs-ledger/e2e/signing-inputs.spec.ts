@@ -68,3 +68,26 @@ test('keyboard signing shows the full public key and the length of the signature
   await expect(result).toBeHidden();
   await expect(page.locator('#verify-output')).toBeEmpty();
 });
+
+test('the session signing chart exposes its sample count and duration in the accessibility tree', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('.');
+  await page.locator('#tab-btn-compare').press('Enter');
+  const chart = page.locator('#speed-chart');
+  await expect(chart).toContainText('No signing operations recorded yet.');
+  await page.locator('#tab-btn-sign').press('Enter');
+  await page.locator('#btn-generate').click();
+  const signing = page.getByRole('status', { name: 'Signing result' });
+  await expect(signing).toContainText('Signature (');
+  const duration = (await signing.innerText()).match(/Signing:\s+([0-9.]+ ms)/)?.[1];
+  expect(duration).toBeDefined();
+  await page.locator('#tab-btn-compare').press('Enter');
+  await expect(chart).toHaveRole('group');
+  await expect(chart).toContainText(/SLH-DSA-sha2-128f \(1 run\)/i);
+  const snapshot = await chart.ariaSnapshot();
+  expect(snapshot).toMatch(/SLH-DSA-sha2-128f \(1 run\)/i);
+  expect(snapshot).toContain(duration!);
+  const scan = await new AxeBuilder({ page }).include('#speed-chart')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

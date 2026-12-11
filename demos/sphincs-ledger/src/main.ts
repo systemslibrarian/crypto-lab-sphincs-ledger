@@ -1478,10 +1478,12 @@ function renderSpeedChart() {
     const div = document.createElement('div');
     div.className = 'speed-bar-container';
     div.innerHTML = `
-      <div class="speed-bar-label">SLH-DSA-${paramSet} (${times.length} run${times.length > 1 ? 's' : ''})</div>
-      <div class="speed-bar-track">
-        <div class="speed-bar-fill" style="width:${pct}%">${avg.toFixed(0)} ms</div>
+      <div class="speed-bar-label">SLH-DSA-${paramSet.replace('sha2-', 'SHA2-')} (${times.length} run${times.length > 1 ? 's' : ''}) · ${avg.toFixed(1)} ms</div>
+      <div class="speed-bar-track" aria-hidden="true">
+        <div class="speed-bar-fill" style="width:${pct}%"></div>
       </div>`;
     container.appendChild(div);
   }
 }
+
+renderSpeedChart();

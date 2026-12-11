@@ -528,8 +528,9 @@
           <div class="card">
             <h2>Signature Scheme Comparison</h2>
             <div id="compare-content"></div>
-            <h3>Signing Speed (this session)</h3>
-            <div id="speed-chart" role="img" aria-label="Bar chart comparing signing speeds across parameter sets"></div>
+            <h3 id="speed-heading">Signing Speed (this session)</h3>
+            <p class="muted">Each row reports the mean time to sign in this browser session.</p>
+            <div id="speed-chart" role="group" aria-labelledby="speed-heading"></div>
           </div>
         </section>
         <section class="panel" id="limited-signature-use" aria-labelledby="budget-heading">
