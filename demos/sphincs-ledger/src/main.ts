@@ -1233,11 +1233,13 @@ renderLedger();
 
 async function runLedgerAction(action: () => void | Promise<void>, explanation = ''): Promise<void> {
   if (ledgerBusy) return;
+  const focusedButton = ledgerButtons.find(button => button === document.activeElement);
   ledgerBusy = true;
   ledgerTamperExpl.textContent = '';
   ledgerTamperExpl.classList.add('hidden');
-  renderLedger();
   ledgerSpinner.classList.remove('hidden');
+  if (focusedButton) ledgerSpinner.focus();
+  renderLedger();
   let result: Awaited<ReturnType<Ledger['verifyAll']>> | null = null;
   try {
     await action();
@@ -1250,9 +1252,11 @@ async function runLedgerAction(action: () => void | Promise<void>, explanation =
     ledgerTamperExpl.textContent = 'This action did not finish. Message signatures are not verified; no collection or identity assurance is established.';
     ledgerTamperExpl.classList.remove('hidden');
   } finally {
+    const restoreFocus = focusedButton && document.activeElement === ledgerSpinner;
     ledgerBusy = false;
-    ledgerSpinner.classList.add('hidden');
     renderLedger();
+    if (restoreFocus) (focusedButton.disabled ? btnLedgerAdd : focusedButton).focus();
+    ledgerSpinner.classList.add('hidden');
   }
   if (result) {
     const summary = document.createElement('div');

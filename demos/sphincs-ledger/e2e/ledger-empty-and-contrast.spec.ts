@@ -196,3 +196,30 @@ test('the Ledger retires checked badges while verification is pending', async ({
   await expect(entries).toContainText('No entries yet.');
   await expect(entries.locator('.badge')).toHaveCount(0);
 });
+
+test('the Ledger keeps keyboard focus through adding and verifying an entry', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#tab-btn-ledger').press('Enter');
+  await page.locator('#ledger-message').fill('classroom note');
+  const add = page.locator('#btn-ledger-add');
+  const verify = page.locator('#btn-ledger-verify');
+  const entries = page.locator('#ledger-entries');
+  await page.evaluate(() => {
+    document.addEventListener('focusin', (e) => {
+      if ((e.target as HTMLElement).id === 'ledger-spinner') {
+        document.body.dataset.ledgerStatusFocused = 'true';
+      }
+    });
+  });
+  await add.press('Enter');
+  await expect(entries.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+  await expect(add).toBeFocused();
+  await expect(page.locator('body')).toHaveAttribute('data-ledger-status-focused', 'true');
+
+  await page.keyboard.press('Tab');
+  await expect(verify).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(entries).toContainText('1 valid, 0 invalid out of 1 present entries');
+  await expect(verify).toBeFocused();
+  await expect(entries.locator('.ledger-entry')).toHaveCount(1);
+});
