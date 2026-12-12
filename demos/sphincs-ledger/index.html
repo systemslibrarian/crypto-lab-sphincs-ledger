@@ -176,9 +176,9 @@
       <details class="glossary">
         <summary>Key terms in plain English (open before you start)</summary>
         <dl class="glossary-list">
-          <dt>WOTS+</dt><dd>A <em>one-time</em> signature. One key signs exactly one message safely; sign a second time and an attacker can forge. You will break one yourself in step 2.</dd>
+          <dt>WOTS+</dt><dd>A <em>one-time</em> signature. Use a key for one message. Using that key for a different message can weaken its unforgeability.</dd>
           <dt>FORS</dt><dd>A <em>few-time</em> signature ("Forest Of Random Subsets") used inside SLH-DSA. Reusing a FORS key can expose additional leaf secrets.</dd>
-          <dt>XMSS</dt><dd>A Merkle tree of many WOTS+ keys with one shared public root, so thousands of one-time keys hide behind a single short public key.</dd>
+          <dt>XMSS</dt><dd>An XMSS tree authenticates 2<sup>h′</sup> WOTS+ public keys with one root. The parameter sets in this lab have 8 to 512 leaves per XMSS tree. See <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=32">FIPS 205 §6</a> and <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53">Table 2</a>.</dd>
           <dt>Hypertree</dt><dd>XMSS trees stacked in <em>d</em> layers — each tree's root is signed by a leaf of the tree above it. The very top root is <em>PK.root</em>, which FIPS 205 publishes together with the public seed <em>PK.seed</em> as the SLH-DSA public key.</dd>
           <dt>Authentication path</dt><dd>The list of sibling hashes you combine, level by level, to climb from one leaf to the root and prove the leaf belongs to the tree.</dd>
           <dt>Nibble</dt><dd>Half a byte — 4 bits, a value 0–15. WOTS+ signs the message hash one nibble at a time.</dd>
@@ -290,7 +290,7 @@
         <section id="tab-wots" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-wots">
           <div class="card">
             <h2>WOTS+ One-Time Signature Chains</h2>
-            <p class="muted"><strong>Illustrative demonstration</strong> — shows the hash-chain concept underlying <span class="gloss" title="WOTS+: a one-time signature. One key signs exactly one message safely; a second use lets an attacker forge.">WOTS+</span> (FIPS 205, Section 5). Signing reveals one point per chain, chosen by a message <span class="gloss" title="Nibble: half a byte — 4 bits, a value 0–15. WOTS+ signs the message hash one nibble at a time.">nibble</span>. Not a production implementation.</p>
+            <p class="muted"><strong>Illustrative demonstration</strong> — shows the hash-chain concept underlying <span class="gloss" title="WOTS+: a one-time signature. Use a key for one message. Signing a different message with that key can weaken its unforgeability.">WOTS+</span> (FIPS 205, Section 5). Signing reveals one point per chain, chosen by a message <span class="gloss" title="Nibble: half a byte — 4 bits, a value 0–15. WOTS+ signs the message hash one nibble at a time.">nibble</span>. Not a production implementation.</p>
             <button id="btn-gen-wots" class="btn-primary" aria-label="Generate a new WOTS+ key with 4 hash chains">Generate WOTS+ Key (4 chains, w=16)</button>
             <div id="wots-chains" role="img" tabindex="0" aria-label="WOTS+ hash chain visualization (scrollable)"></div>
             <fieldset class="controls-row" id="wots-sign-controls" style="display:none">

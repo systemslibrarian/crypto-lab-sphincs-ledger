@@ -913,3 +913,8 @@ fieldset {
 #limited-signature-use a { color: inherit; text-decoration: underline; }
 .security-section p a, .security-section .highlight-box a { color: inherit; text-decoration: underline; }
 #compare-content p a { color: inherit; text-decoration: underline; }
+
+.glossary-list a {
+  color: inherit;
+  text-decoration: underline;
+}

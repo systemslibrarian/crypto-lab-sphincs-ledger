@@ -216,3 +216,25 @@ test('comparison separates RSA modulus width from the key and names ML-DSA assum
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the glossary agrees with the XMSS capacities of the selectable parameter sets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('.');
+  const glossary = page.locator('.glossary');
+  await glossary.locator('summary').press('Enter');
+  await expect(glossary).toContainText('8 to 512 leaves per XMSS tree');
+  await expect(glossary).toContainText('Using that key for a different message can weaken its unforgeability');
+
+  await page.locator('#tab-btn-hypertree').press('Enter');
+  const params = page.locator('#hypertree-params');
+  const leafCount = params.locator('.label').filter({ hasText: 'WOTS+ leaves per XMSS tree' }).locator('xpath=following-sibling::*[1]');
+  for (const [name, leaves] of [['sha2-128f', 8], ['sha2-128s', 512], ['sha2-256f', 16], ['sha2-256s', 256]] as const) {
+    await page.locator('#hypertree-param').selectOption(name);
+    await page.locator('#btn-hypertree-build').press('Enter');
+    await expect(leafCount).toHaveText(String(leaves));
+  }
+
+  const scan = await new AxeBuilder({ page }).include('.glossary').include('#tab-hypertree')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
