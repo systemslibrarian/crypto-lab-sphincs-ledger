@@ -1448,12 +1448,13 @@ document.getElementById('compare-content')!.innerHTML = `
       <tr><td>RSA-2048</td><td>256 B modulus + public exponent</td><td>256 B</td><td class="text-danger">Classical</td><td>Factoring</td></tr>
       <tr><td>Ed25519</td><td>32 B</td><td>64 B</td><td class="text-danger">Classical</td><td>ECDLP</td></tr>
       <tr><td>ML-DSA-44</td><td>1,312 B</td><td>2,420 B</td><td class="text-success">Post-quantum</td><td>MLWE and SelfTargetMSIS</td></tr>
-      <tr><td>SLH-DSA-128s</td><td>32 B</td><td>7,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-128f</td><td>32 B</td><td>17,088 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-256s</td><td>64 B</td><td>29,792 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
-      <tr><td>SLH-DSA-256f</td><td>64 B</td><td>49,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-SHA2-128s</td><td>32 B</td><td>7,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-SHA2-128f</td><td>32 B</td><td>17,088 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-SHA2-256s</td><td>64 B</td><td>29,792 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
+      <tr><td>SLH-DSA-SHA2-256f</td><td>64 B</td><td>49,856 B</td><td class="text-success">Post-quantum</td><td>Hash only</td></tr>
     </tbody>
   </table></div>
+  <p class="muted">The four SLH-DSA rows are the sets you can run here. <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53">FIPS 205 Table 2</a> assigns the SHA2-128 rows to NIST Category 1 and the SHA2-256 rows to Category 5. The standard also includes two SHA2-192 sets and six SHAKE sets.</p>
   <p class="muted">Sizes exclude certificates and protocol framing. The RSA public-key length depends on encoding and includes both the modulus and exponent
     (<a href="https://www.rfc-editor.org/rfc/rfc8017.html#section-3.1">RFC 8017 §3.1</a>).
     See <a href="https://doi.org/10.6028/NIST.FIPS.204">FIPS 204 §3.2</a> for ML-DSA’s assumptions.</p>

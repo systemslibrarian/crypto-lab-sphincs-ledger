@@ -96,6 +96,17 @@ test('parameter sets are labelled by NIST category, not by a bare bit count', as
   for (const text of options) {
     expect(text, `"${text}" still carries a bare bit label`).not.toMatch(/\b(128|192|256)-bit\b/);
   }
+  await expect(page.locator('.cl-hero-desc')).toContainText('SHA2-128s/f');
+  await expect(page.locator('.cl-hero-desc')).toContainText('SHA2-256s/f');
+  await page.locator('#tab-btn-compare').click();
+  const comparison = page.locator('#compare-content');
+  for (const name of ['SHA2-128s', 'SHA2-128f', 'SHA2-256s', 'SHA2-256f']) {
+    await expect(comparison.getByRole('cell', { name: 'SLH-DSA-' + name, exact: true })).toBeVisible();
+  }
+  await expect(comparison).toContainText('The standard also includes two SHA2-192 sets and six SHAKE sets.');
+  const scan = await new AxeBuilder({ page }).include('#compare-content')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('security basis distinguishes the query model and has a keyboard-readable comparison', async ({ page }) => {
