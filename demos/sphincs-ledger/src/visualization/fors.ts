@@ -129,14 +129,21 @@ export function renderFors(
   const digestPanel = document.createElement('div');
   digestPanel.className = 'output';
   digestPanel.style.whiteSpace = 'normal';
+  const digestBits = params.forsMdBytes * 8;
+  const indexBits = params.k * params.a;
+  const remainingBits = digestBits - indexBits;
+  const remainingText = remainingBits === 0
+    ? 'This parameter set uses every bit of the teaching digest.'
+    : `The final ${remainingBits} ${remainingBits === 1 ? 'bit is' : 'bits are'} outside these fields and do not select a leaf.`;
   digestPanel.innerHTML =
     `<strong>Step 1 — teaching digest with a fixed example randomizer</strong>\n` +
     `<span class="muted">SHA-256(R ‖ message) → MGF1-SHA-256 expands this to ${params.forsMdBytes} bytes ` +
     `(⌈k·a/8⌉ = ⌈${params.k}·${params.a}/8⌉):</span>\n` +
     `<code style="word-break:break-all">${bytesToHex(result.digest.mdBytes)}</code>\n\n` +
     `<strong>Step 2 — base_2b split (FIPS 205 Alg 4):</strong> ` +
-    `<span class="muted">${params.forsMdBytes} bytes → k=${params.k} fields of a=${params.a} bits ` +
-    `→ k indices, each in [0, t=${params.t.toLocaleString()})</span>`;
+    `<span class="muted">Read the first ${indexBits} of ${digestBits} bits, most-significant bit first, as ` +
+    `${params.k} fields of ${params.a} bits. Each field gives one index in [0, ${params.t.toLocaleString()}). ` +
+    `${remainingText}</span>`;
   container.appendChild(digestPanel);
 
   // index chips

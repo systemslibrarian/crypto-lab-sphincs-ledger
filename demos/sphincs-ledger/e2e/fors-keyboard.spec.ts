@@ -64,3 +64,32 @@ test('FORS keeps keyboard focus and publishes only the current teaching result',
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+
+test('FORS shows the bits read for leaf indices and any bits left over', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  await page.getByRole('tab', { name: 'FORS', exact: true }).click();
+  const set = page.locator('#fors-param');
+  const build = page.getByRole('button', { name: 'Compute FORS indices and build the forest' });
+  const output = page.locator('#fors-output');
+  for (const [name, count, width] of [['sha2-128f', 33, 6], ['sha2-128s', 14, 12]] as const) {
+    await set.selectOption(name);
+    await expect(output).toBeEmpty();
+    await build.press('Enter');
+    await expect(output.locator('.badge')).toHaveCount(count);
+    const digest = Buffer.from(await output.locator('code').first().innerText(), 'hex');
+    const bitstream = Array.from(digest, value => value.toString(2).padStart(8, '0')).join('');
+    const expected = Array.from({ length: count }, (_, tree) =>
+      Number.parseInt(bitstream.slice(tree * width, (tree + 1) * width), 2));
+    const labels = await output.locator('.badge').allTextContents();
+    expect(labels.map(label => Number(label.match(/^T\d+: (\d+)/)?.[1]))).toEqual(expected);
+    await expect(output).toContainText(`Read the first ${count * width} of ${digest.length * 8} bits, most-significant bit first`);
+    await expect(output).toContainText(name === 'sha2-128f'
+      ? 'The final 2 bits are outside these fields and do not select a leaf.'
+      : 'This parameter set uses every bit of the teaching digest.');
+  }
+  const scan = await new AxeBuilder({ page }).include('#tab-fors')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
