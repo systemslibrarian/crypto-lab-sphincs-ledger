@@ -45,6 +45,29 @@ test('the public key is PK.seed and PK.root, in visible text and in accessible n
   expect(body).not.toContain('top root = the SLH-DSA public key');
 });
 
+test('hypertree tooltips distinguish the public key and the values authenticated at each layer', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('tab', { name: 'Hypertree', exact: true }).press('Enter');
+  const diagram = page.locator('#hypertree-container svg');
+  const set = page.getByLabel('Hypertree parameter set');
+  for (const [name, leaves] of [['sha2-128s', '512'], ['sha2-128f', '8']]) {
+    await set.selectOption(name);
+    await expect(diagram.locator('circle title').first()).toHaveText(
+      'Top root (PK.root) is one half of the SLH-DSA public key. The other half is PK.seed.',
+    );
+    await expect(diagram.locator('rect title').first()).toHaveText(
+      `WOTS+ leaf (1 of ${leaves} in this XMSS tree) signs the XMSS root from the layer below.`,
+    );
+    await expect(diagram.locator('rect title').last()).toHaveText(
+      `WOTS+ leaf (1 of ${leaves} in this XMSS tree) signs the FORS public key.`,
+    );
+    await expect(diagram).toHaveAccessibleName(/bottom WOTS\+ leaf signs the FORS public key.*PK\.root and the public seed PK\.seed form the public key/);
+  }
+  const scan = await new AxeBuilder({ page }).include('#tab-hypertree')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the signature layout names the randomizer R before FORS and the hypertree', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('');

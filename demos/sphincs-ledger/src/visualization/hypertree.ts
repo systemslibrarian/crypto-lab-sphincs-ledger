@@ -37,8 +37,8 @@ export function renderHypertree(
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label',
     `Hypertree for ${set}: ${params.d} stacked XMSS layers of height ${params.hPrime}, ` +
-    `each root signed by a WOTS+ leaf in the layer above, climbing to the top root PK.root, which with the ` +
-    `public seed PK.seed forms the public key. ` +
+    `The bottom WOTS+ leaf signs the FORS public key. Each lower-layer XMSS root is signed by a WOTS+ leaf ` +
+    `in the layer above. The top root PK.root and the public seed PK.seed form the public key. ` +
     `An illustrative amber path starts at a bottom-layer leaf; it is not parsed from a signature.`);
 
   const cx = width / 2;
@@ -79,7 +79,7 @@ export function renderHypertree(
     root.setAttribute('fill', isTop ? '#16a34a' : '#6366f1');
     const rootTtl = document.createElementNS(SVGNS, 'title');
     rootTtl.textContent = isTop
-      ? `Top root = SLH-DSA public key`
+      ? 'Top root (PK.root) is one half of the SLH-DSA public key. The other half is PK.seed.'
       : `XMSS root, layer ${ell}`;
     root.appendChild(rootTtl);
     svg.appendChild(root);
@@ -93,7 +93,9 @@ export function renderHypertree(
     leaf.setAttribute('rx', '2');
     leaf.setAttribute('fill', '#f59e0b');
     const leafTtl = document.createElementNS(SVGNS, 'title');
-    leafTtl.textContent = `WOTS+ leaf (1 of 2^h' = ${params.leavesPerLayer.toLocaleString()} in this XMSS tree) — signs the root below`;
+    const leafCount = params.leavesPerLayer.toLocaleString();
+    const signedValue = isBottom ? 'the FORS public key' : 'the XMSS root from the layer below';
+    leafTtl.textContent = `WOTS+ leaf (1 of ${leafCount} in this XMSS tree) signs ${signedValue}.`;
     leaf.appendChild(leafTtl);
     svg.appendChild(leaf);
 
