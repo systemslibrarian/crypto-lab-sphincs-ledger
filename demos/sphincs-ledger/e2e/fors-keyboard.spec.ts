@@ -57,8 +57,23 @@ test('FORS keeps keyboard focus and publishes only the current teaching result',
     }
     return nodes[0];
   });
-  await expect(output.getByTestId('teaching-fors-key')).toHaveText(hash(Buffer.concat(roots)).toString('hex'));
   await expect(button).toBeFocused();
+  const details = output.getByText('Inspect the path for tree T0');
+  await details.press('Enter');
+  const siblings = await output.getByTestId('fors-path-siblings').getByRole('listitem').allTextContents();
+  expect(siblings).toHaveLength(4);
+  let index = Number(await output.getByTestId('fors-path-index').innerText());
+  expect(index).toBe(Number.parseInt(exactDigest.slice(0, 3), 16) % 16);
+  const revealed = Buffer.from(await output.getByTestId('fors-revealed-value').innerText(), 'hex');
+  let reconstructed = hash(revealed);
+  for (const sibling of siblings.map(value => Buffer.from(value.trim(), 'hex'))) {
+    reconstructed = hash(Buffer.concat(index % 2 === 0 ? [reconstructed, sibling] : [sibling, reconstructed]));
+    index = Math.floor(index / 2);
+  }
+  expect(reconstructed).toEqual(roots[0]);
+  await expect(output.getByTestId('fors-reconstructed-root')).toHaveText(reconstructed.toString('hex'));
+  await expect(output.getByTestId('teaching-fors-key')).toHaveText(hash(Buffer.concat(roots)).toString('hex'));
+  await expect(details).toBeFocused();
 
   const scan = await new AxeBuilder({ page }).include('#tab-fors')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

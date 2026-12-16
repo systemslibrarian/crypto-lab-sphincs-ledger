@@ -128,6 +128,8 @@ describe('buildFors (reduced pedagogical tree)', () => {
       const expectedLeaf = await sha256(tree.secret);
       expect(Array.from(tree.leaf)).toEqual(Array.from(expectedLeaf));
       expect(tree.root).toHaveLength(32);
+      expect(tree.authPath).toHaveLength(tree.reducedHeight);
+      expect(tree.reconstructedRoot).toEqual(tree.root);
     }
 
     // FORS public key = SHA-256(root_0 || … || root_{k-1}).

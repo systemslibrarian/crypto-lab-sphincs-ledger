@@ -187,12 +187,22 @@ export function renderFors(
   result.trees.forEach((tree) => grid.appendChild(renderTreeGlyph(tree, params.t)));
   container.appendChild(grid);
 
-  // ── FORS public key ──
+  // Show one full path before combining the reconstructed roots.
+  const first = result.trees[0];
   const pkPanel = document.createElement('div');
   pkPanel.className = 'output';
   pkPanel.style.whiteSpace = 'normal';
   pkPanel.innerHTML =
-    `<strong>Step 4 — Teaching FORS public key</strong> = SHA-256(root₀ ‖ … ‖ root₍ₖ₋₁₎):\n` +
+    `<strong>Step 4 — Reconstruct the teaching roots.</strong> Hash each revealed teaching value to get a leaf. ` +
+    `Use the selected leaf’s position to order each pair of nodes, then hash the pairs up to the root. ` +
+    `All ${result.trees.length} reconstructed roots match their fixed teaching trees.\n` +
+    `<details class="fors-path"><summary>Inspect the path for tree T0</summary>` +
+    `<p>Teaching leaf index <strong data-testid="fors-path-index">${first.reducedLeafIndex}</strong></p>` +
+    `<p>Revealed teaching value <code data-testid="fors-revealed-value">${bytesToHex(first.secret)}</code></p>` +
+    `<p>Sibling hashes in order from the leaf upward</p>` +
+    `<ol data-testid="fors-path-siblings">${first.authPath.map(sibling => `<li><code>${sibling}</code></li>`).join('')}</ol>` +
+    `<p>Reconstructed root <code data-testid="fors-reconstructed-root">${bytesToHex(first.reconstructedRoot)}</code></p></details>\n` +
+    `<strong>Step 5 — Teaching FORS public key</strong> = SHA-256(root₀ ‖ … ‖ root₍ₖ₋₁₎):\n` +
     `<code data-testid="teaching-fors-key" style="word-break:break-all">${bytesToHex(result.publicKey)}</code>\n\n` +
     `<span class="muted">This value stays fixed for this teaching seed and parameter set. In SLH-DSA, the FORS public key for the selected address feeds the bottom XMSS layer.</span>`;
   container.appendChild(pkPanel);

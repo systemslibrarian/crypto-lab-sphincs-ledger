@@ -13,8 +13,8 @@
 // or hash literally), and H_msg is modeled with SHA-256 + MGF1 rather than the
 // full FIPS 205 transcript hash. Both reductions are surfaced in the UI.
 
-import { buildMerkleTree } from './merkle';
-import { sha256, concatBytes, hexToBytes } from './hash';
+import { buildMerkleTree, getAuthPath, verifyAuthPath } from './merkle';
+import { sha256, concatBytes, hexToBytes, bytesToHex } from './hash';
 
 // ── base_2b — FIPS 205 Algorithm 4 ───────────────────────────────────────────
 // Converts a byte string X into `outLen` integers, each `b` bits wide, consuming
@@ -101,6 +101,8 @@ export interface ForsTreeResult {
   secret: Uint8Array;      // revealed teaching secret at reducedLeafIndex
   leaf: Uint8Array;        // F(secret) — the leaf node
   root: Uint8Array;        // root over a REDUCED tree of height aDisplay
+  authPath: string[];      // sibling hashes from the selected leaf to the root
+  reconstructedRoot: Uint8Array; // computed from the teaching reveal and siblings
   reducedHeight: number;   // aDisplay actually built (≤ a)
   reducedLeafIndex: number; // leafIndex mapped into the reduced tree
 }
@@ -139,6 +141,9 @@ export async function buildFors(
     const secret = secrets[reducedLeafIndex];
     const leaf = await sha256(secret);
     const root = await buildMerkleTree(secrets);
+    const authPath = await getAuthPath(secrets, reducedLeafIndex);
+    const path = await verifyAuthPath(bytesToHex(leaf), reducedLeafIndex, authPath, root.hash);
+    if (!path.valid) throw new Error('The reconstructed teaching FORS root differs from the fixed tree.');
 
     trees.push({
       treeIndex: i,
@@ -146,13 +151,15 @@ export async function buildFors(
       secret,
       leaf,
       root: hexToBytes(root.hash),
+      authPath,
+      reconstructedRoot: hexToBytes(path.intermediates[path.intermediates.length - 1]),
       reducedHeight: aDisplay,
       reducedLeafIndex,
     });
   }
 
   // FORS public key = thash(root_0 || … || root_{k-1}); modeled with SHA-256.
-  const publicKey = await sha256(concatBytes(...trees.map((t) => t.root)));
+  const publicKey = await sha256(concatBytes(...trees.map((t) => t.reconstructedRoot)));
   return { digest, trees, publicKey, reducedHeight: aDisplay };
 }
 

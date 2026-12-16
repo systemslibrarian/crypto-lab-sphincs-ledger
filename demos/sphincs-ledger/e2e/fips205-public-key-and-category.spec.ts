@@ -234,7 +234,7 @@ test('comparison separates RSA modulus width from the key and names ML-DSA assum
   await expect(comparison).toBeFocused();
   await expect(comparison.getByRole('row', { name: /RSA-2048/ })).toContainText('256 B modulus + public exponent');
   await expect(comparison.getByRole('row', { name: /ML-DSA-44/ })).toContainText('MLWE and SelfTargetMSIS');
-  await expect(comparison.getByRole('row', { name: /SLH-DSA-128f/ })).toContainText('17,088 B');
+  await expect(comparison.getByRole('row', { name: /SLH-DSA-SHA2-128f/ })).toContainText('17,088 B');
   const scan = await new AxeBuilder({ page }).include('#tab-compare')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
