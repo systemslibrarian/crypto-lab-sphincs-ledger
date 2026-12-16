@@ -82,6 +82,27 @@ test('the Ledger shows exact message byte counts and names NIST categories', asy
   }
 });
 
+test('the ledger signs, displays and reloads a multiline message without dropping the line break', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await page.getByRole('tab', { name: 'Ledger', exact: true }).click();
+  const message = 'Café\n🔐';
+  const bytes = Buffer.byteLength(message, 'utf8');
+
+  await addEntry(page, 'Dana', message);
+  const entry = page.locator('#ledger-entries .ledger-entry').last();
+  expect(await entry.locator('.entry-message').textContent()).toBe(message);
+  await expect(entry.locator('.entry-meta')).toContainText(`Signature scope: ${bytes} UTF-8 bytes`);
+  await expect(entry.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+
+  await page.reload();
+  await page.getByRole('tab', { name: 'Ledger', exact: true }).click();
+  expect(await entry.locator('.entry-message').textContent()).toBe(message);
+  await expect(entry.locator('.badge')).toHaveText('NOT VERIFIED');
+  await page.locator('#btn-ledger-verify').press('Enter');
+  await expect(entry.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+});
+
 test('every text layer of a populated Ledger entry clears its SC 1.4.3 ratio', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('');

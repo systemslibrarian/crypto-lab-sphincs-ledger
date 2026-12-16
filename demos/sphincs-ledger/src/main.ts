@@ -1280,7 +1280,7 @@ btnLedgerAdd.addEventListener('click', async () => {
   // what is actually in the field and let renderLedger show the absence as
   // UI chrome instead of as content.
   const author = (document.getElementById('ledger-author') as HTMLInputElement).value;
-  const message = (document.getElementById('ledger-message') as HTMLInputElement).value;
+  const message = (document.getElementById('ledger-message') as HTMLTextAreaElement).value;
   const params = (document.getElementById('ledger-param') as HTMLSelectElement).value as SphincsParamSet;
 
   await runLedgerAction(async () => {
