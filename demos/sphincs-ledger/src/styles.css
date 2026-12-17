@@ -222,6 +222,11 @@ body {
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
+#tab-compare a {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
 /* Cards */
 .card {
   background: var(--surface);
