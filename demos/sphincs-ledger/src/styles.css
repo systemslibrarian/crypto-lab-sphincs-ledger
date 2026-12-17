@@ -292,7 +292,8 @@ button:disabled {
   margin: 12px 0;
 }
 .btn-primary:hover:not(:disabled, [aria-disabled="true"]) { background: #4338ca; }
-.btn-primary[aria-disabled="true"] { cursor: progress; }
+.btn-primary[aria-disabled="true"],
+.btn-secondary[aria-disabled="true"]:not(:disabled) { cursor: progress; }
 
 .btn-secondary {
   background: var(--surface2);
@@ -300,7 +301,7 @@ button:disabled {
   border: 1px solid var(--border-strong);
   margin: 8px 0;
 }
-.btn-secondary:hover:not(:disabled) { background: var(--border); }
+.btn-secondary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--border); }
 
 .btn-danger {
   background: #3c1111;

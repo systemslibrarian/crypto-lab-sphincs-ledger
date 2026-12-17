@@ -368,9 +368,11 @@ let treeBusy = false;
 function setTreeBusy(busy: boolean): void {
   treeBusy = busy;
   treeLeavesSelect.disabled = busy;
-  btnBuildTree.disabled = busy;
   leafSelect.disabled = busy || !treeRoot;
-  btnVerifyLeaf.disabled = busy || !treeRoot;
+  btnVerifyLeaf.disabled = !treeRoot;
+  for (const button of [btnBuildTree, btnVerifyLeaf]) {
+    button.setAttribute('aria-disabled', String(busy || button.disabled));
+  }
 }
 
 function clearLeafResult(): void {

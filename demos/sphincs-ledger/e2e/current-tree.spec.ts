@@ -44,3 +44,42 @@ test('the Merkle proof follows the selected leaf and current tree size', async (
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map(({ id }) => id)).toEqual([]);
 });
+
+test('the Merkle actions keep keyboard focus while hashing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('.');
+  await page.locator('#tab-btn-tree').click();
+  await page.locator('#tree-leaves').selectOption('4');
+  const build = page.locator('#btn-build-tree');
+  const verify = page.locator('#btn-verify-leaf');
+
+  for (const action of [build, verify]) {
+    await page.evaluate(() => {
+      const digest = crypto.subtle.digest.bind(crypto.subtle);
+      crypto.subtle.digest = async (...args) => {
+        crypto.subtle.digest = digest;
+        await new Promise<void>(resolve => {
+          document.addEventListener('finish-merkle-hash', () => resolve(), { once: true });
+          document.body.dataset.merkleHash = 'paused';
+        });
+        return digest(...args);
+      };
+    });
+    await action.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-merkle-hash', 'paused');
+    await expect(action).toBeFocused({ timeout: 1200 });
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(action).toBeFocused({ timeout: 1200 });
+    await expect(action).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => {
+      delete document.body.dataset.merkleHash;
+      document.dispatchEvent(new Event('finish-merkle-hash'));
+    });
+    await expect(action).toBeEnabled();
+    await expect(action).toBeFocused();
+  }
+
+  await expect(page.locator('#tree-verify-output')).toContainText('ROOT MATCHES');
+});
