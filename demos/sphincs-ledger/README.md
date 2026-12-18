@@ -105,7 +105,7 @@ WCAG 2.0/2.1 A + AA violations in both themes.
 
 ## SPHINCS+ Implementation
 
-- **Package:** [`@noble/post-quantum`](https://www.npmjs.com/package/@noble/post-quantum) v0.6.0 by Paul Miller
+- **Package:** [`@noble/post-quantum`](https://www.npmjs.com/package/@noble/post-quantum) v0.7.1 in the current lockfile, by Paul Miller
 - **Import:** `@noble/post-quantum/slh-dsa.js`
 - **Functions:** `keygen()`, `sign(msg, secretKey)`, `verify(sig, msg, publicKey)`
 
