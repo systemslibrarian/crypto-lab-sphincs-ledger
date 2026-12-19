@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '79fa75d3ec97f031b5ff1adb35e62d40b55e7a34' ]]
+          [[ "$(git rev-parse HEAD^)" = '6062030c9fe2d104d41de2ee9941c2bb713c79a2' ]]
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
           test "$source" = '041bcd8c5e0161267c54c8ab0280740dba99b167135067e87f42f3655ed3585b'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -34,7 +34,7 @@ jobs:
         working-directory: demos/sphincs-ledger
         run: |
           set -euo pipefail
-          npx vitest run src/jwt/base64url.test.ts src/jwt/parse.test.ts
+          npx vitest run src/__tests__/sphincs.test.ts -t 'generates a keypair|sign → verify'
           npm run build
           npx playwright install chromium
           npx playwright test e2e/signing-inputs.spec.ts -g 'evidence belongs|interrupted ordinary signing|keyboard signing'
