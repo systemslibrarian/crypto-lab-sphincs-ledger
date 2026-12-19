@@ -201,7 +201,7 @@
 
       <main id="main-content">
         <!-- Tab 1: Sign & Verify -->
-        <section id="tab-sign" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sign">
+        <section id="tab-sign" class="tab-panel active" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-sign">
           <div class="panel-row">
             <div class="panel card">
               <h2>Generate &amp; Sign</h2>
@@ -262,7 +262,7 @@
         </section>
 
         <!-- Tab 2: Hash Tree -->
-        <section id="tab-tree" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-tree">
+        <section id="tab-tree" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-tree">
           <div class="card">
             <h2>SHA-256 Merkle Tree</h2>
             <p class="muted">This classroom tree hashes leaf bytes and ordered pairs of child hashes with SHA-256. Select a leaf to highlight its authentication path. SLH-DSA uses XMSS, which derives its leaves from WOTS+ public keys and includes a public seed and a node address in its internal hashing.</p>
@@ -273,21 +273,21 @@
                 <option value="8" selected>8 leaves (3 levels)</option>
                 <option value="16">16 leaves (4 levels)</option>
               </select>
-              <button id="btn-build-tree" class="btn-primary" aria-label="Build a new Merkle tree">Build Tree</button>
+              <button id="btn-build-tree" class="btn-primary" aria-label="Build Tree: create a Merkle tree">Build Tree</button>
             </div>
             <div id="tree-container" hidden role="img" tabindex="0" aria-label="Merkle tree visualization (scrollable)"></div>
             <div id="tree-caption" class="viz-caption" role="status" aria-live="polite" hidden></div>
             <div class="controls-row">
               <label for="leaf-select">Select leaf to verify:</label>
               <select id="leaf-select" disabled aria-label="Select a leaf node to verify"></select>
-              <button id="btn-verify-leaf" class="btn-secondary" disabled aria-label="Verify the selected leaf's authentication path">Verify Leaf</button>
+              <button id="btn-verify-leaf" class="btn-secondary" disabled aria-label="Verify Leaf: check the selected leaf's authentication path">Verify Leaf</button>
             </div>
             <div id="tree-verify-output" class="output hidden" role="status" aria-live="polite" aria-label="Leaf verification result"></div>
           </div>
         </section>
 
         <!-- Tab 3: WOTS+ Chains -->
-        <section id="tab-wots" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-wots">
+        <section id="tab-wots" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-wots">
           <div class="card">
             <h2>WOTS+ One-Time Signature Chains</h2>
             <p class="muted"><strong>Illustrative demonstration</strong> — shows the hash-chain concept underlying <span class="gloss" title="WOTS+: a one-time signature. Use a key for one message. Signing a different message with that key can weaken its unforgeability.">WOTS+</span> (FIPS 205, Section 5). Signing reveals one point per chain, chosen by a message <span class="gloss" title="Nibble: half a byte — 4 bits, a value 0–15. WOTS+ signs the message hash one nibble at a time.">nibble</span>. Not a production implementation.</p>
@@ -383,7 +383,7 @@
         </section>
 
         <!-- Tab: FORS -->
-        <section id="tab-fors" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-fors">
+        <section id="tab-fors" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-fors">
           <div class="card">
             <h2>FORS — Forest Of Random Subsets (FIPS 205 §8)</h2>
             <p class="muted"><strong>In one sentence:</strong> <span class="gloss" title="FORS: a few-time component of SLH-DSA.">FORS</span>
@@ -412,7 +412,7 @@
         </section>
 
         <!-- Tab: Hypertree -->
-        <section id="tab-hypertree" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-hypertree">
+        <section id="tab-hypertree" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-hypertree">
           <div class="card">
             <h2>Hypertree — d Layers of XMSS</h2>
             <p class="muted"><strong>Illustrative structure</strong> using the real d, h, h′ from
@@ -435,7 +435,7 @@
         </section>
 
         <!-- Tab: Collision Tolerance -->
-        <section id="tab-collision" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-collision">
+        <section id="tab-collision" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-collision">
           <div class="card">
             <h2>Collision Tolerance — Why FORS Degrades Gracefully</h2>
             <p class="muted">Compare the FORS leaf selections for two messages in a single-key model.
@@ -475,7 +475,7 @@
         </section>
 
         <!-- Tab 4: Ledger -->
-        <section id="tab-ledger" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-ledger">
+        <section id="tab-ledger" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-ledger">
           <div class="card">
             <h2>Independently Signed Messages</h2>
             <p id="ledger-scope" class="warning">This is a collection of independently signed message bytes, not an append-only authenticated ledger. Each entry supplies its own fresh public key. The author and timestamp are unsigned, and signatures do not protect ordering or completeness or bind a key to a trusted identity. No PKI is used here; signature verification alone does not identify Alice. See <a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">FIPS 205 §1.1</a> on additional identity assurances.</p>
@@ -516,7 +516,7 @@
         </section>
 
         <!-- Tab 5: Security Basis -->
-        <section id="tab-security" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-security">
+        <section id="tab-security" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-security">
           <div class="card">
             <h2>Security Basis: Hash-Only Assumption</h2>
             <div id="security-content"></div>
@@ -524,7 +524,7 @@
         </section>
 
         <!-- Tab 6: Comparison -->
-        <section id="tab-compare" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-compare">
+        <section id="tab-compare" class="tab-panel hidden" role="tabpanel" tabindex="0" aria-labelledby="tab-btn-compare">
           <div class="card">
             <h2>Signature Scheme Comparison</h2>
             <div id="compare-content"></div>

@@ -137,9 +137,9 @@ document.querySelector('.tabs')?.addEventListener('keydown', (e) => {
   const idx = allTabs.indexOf(document.activeElement as HTMLButtonElement);
   if (idx === -1) return;
   let next = -1;
-  if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') {
+  if (ev.key === 'ArrowRight') {
     next = (idx + 1) % allTabs.length;
-  } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
+  } else if (ev.key === 'ArrowLeft') {
     next = (idx - 1 + allTabs.length) % allTabs.length;
   } else if (ev.key === 'Home') {
     next = 0;
