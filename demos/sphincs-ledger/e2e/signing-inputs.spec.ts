@@ -125,3 +125,45 @@ test('the session signing chart exposes its sample count and duration in the acc
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('the signing chart scales bars to the displayed means', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('.');
+  const generate = page.locator('#btn-generate');
+  const signing = page.getByRole('status', { name: 'Signing result' });
+  const signWithDuration = async (duration: number) => {
+    await page.evaluate((ms) => {
+      const original = performance.now;
+      const readings = [0, 10, 20, 20 + ms];
+      performance.now = () => {
+        const reading = readings.shift()!;
+        if (readings.length === 0) performance.now = original;
+        return reading;
+      };
+    }, duration);
+    await generate.press('Enter');
+    await expect(signing).toContainText('Signing: ' + duration.toFixed(1) + ' ms');
+  };
+
+  await signWithDuration(100);
+  await signWithDuration(300);
+  await page.locator('#param-select').selectOption('sha2-256f');
+  await signWithDuration(2);
+  await page.locator('#tab-btn-compare').press('Enter');
+
+  const chart = page.locator('#speed-chart');
+  const longest = chart.locator('.speed-bar-container').filter({ hasText: '200.0 ms' });
+  const short = chart.locator('.speed-bar-container').filter({ hasText: '2.0 ms' });
+  await expect(longest).toContainText('(2 runs)');
+  await expect(short).toContainText('(1 run)');
+  await expect(longest.locator('.speed-bar-fill')).toHaveAttribute('style', 'width:100%');
+  await expect(short.locator('.speed-bar-fill')).toHaveAttribute('style', 'width:1%');
+  const widths = await short.evaluate((row) => ({
+    bar: row.querySelector('.speed-bar-fill')!.getBoundingClientRect().width,
+    track: row.querySelector('.speed-bar-track')!.getBoundingClientRect().width,
+  }));
+  expect(widths.bar / widths.track).toBeCloseTo(0.01, 2);
+  const scan = await new AxeBuilder({ page }).include('#speed-chart')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

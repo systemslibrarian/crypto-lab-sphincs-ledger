@@ -1470,20 +1470,23 @@ function renderSpeedChart() {
   if (!container) return;
   container.innerHTML = '';
 
-  const allTimes = Object.values(speedRecords).flat();
-  if (allTimes.length === 0) {
+  const rows = Object.entries(speedRecords).map(([paramSet, times]) => ({
+    paramSet,
+    count: times.length,
+    mean: times.reduce((sum, time) => sum + time, 0) / times.length,
+  }));
+  if (rows.length === 0) {
     container.innerHTML = '<p class="muted">No signing operations recorded yet. Sign a message in Tab 1 to populate this chart.</p>';
     return;
   }
-  const maxTime = Math.max(...allTimes, 1);
+  const longestMean = Math.max(...rows.map(({ mean }) => mean));
 
-  for (const [paramSet, times] of Object.entries(speedRecords)) {
-    const avg = times.reduce((a, b) => a + b, 0) / times.length;
-    const pct = Math.max((avg / maxTime) * 100, 3);
+  for (const { paramSet, count, mean } of rows) {
+    const pct = longestMean === 0 ? 0 : (mean / longestMean) * 100;
     const div = document.createElement('div');
     div.className = 'speed-bar-container';
     div.innerHTML = `
-      <div class="speed-bar-label">SLH-DSA-${paramSet.replace('sha2-', 'SHA2-')} (${times.length} run${times.length > 1 ? 's' : ''}) · ${avg.toFixed(1)} ms</div>
+      <div class="speed-bar-label">SLH-DSA-${paramSet.replace('sha2-', 'SHA2-')} (${count} run${count > 1 ? 's' : ''}) · ${mean.toFixed(1)} ms</div>
       <div class="speed-bar-track" aria-hidden="true">
         <div class="speed-bar-fill" style="width:${pct}%"></div>
       </div>`;
