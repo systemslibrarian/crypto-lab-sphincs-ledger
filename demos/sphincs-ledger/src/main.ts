@@ -298,10 +298,12 @@ btnGenerate.addEventListener('click', async () => {
     // Reveal the mechanism bridge; refresh it if the learner already opened it.
     peekCard.removeAttribute('hidden');
     if (!peekBody.hasAttribute('hidden')) renderPeek();
-  } catch (e: unknown) {
+  } catch {
     if (revision !== signingRevision) return;
-    const msg2 = e instanceof Error ? e.message : String(e);
-    signOutput.innerHTML = `<span class="text-danger">Error: ${msg2}</span>`;
+    const failure = document.createElement('span');
+    failure.className = 'text-danger';
+    failure.textContent = 'Signing did not complete. No signature is available to verify. Try generating a fresh signature.';
+    signOutput.replaceChildren(failure);
     signOutput.classList.remove('hidden');
   } finally {
     if (revision === signingRevision) {

@@ -39,6 +39,40 @@ test('signing evidence belongs to the current message and parameter set', async 
   await expect(page.locator('#btn-tamper-msg')).toBeDisabled();
 });
 
+test('an interrupted ordinary signing run explains the missing result and supports retry', async ({ page }) => {
+  await page.goto('.');
+  const generate = page.locator('#btn-generate');
+  const verify = page.locator('#btn-verify');
+  const output = page.getByRole('status', { name: 'Signing result' });
+  const verdict = page.locator('#verify-output');
+  await generate.press('Enter');
+  await verify.press('Enter');
+  await expect(verdict).toContainText('VERIFIED');
+
+  await page.evaluate(() => {
+    const random = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = () => {
+      crypto.getRandomValues = random;
+      throw new DOMException('Classroom sample unavailable', 'OperationError');
+    };
+  });
+
+  await generate.press('Enter');
+  await expect(output).toHaveText('Signing did not complete. No signature is available to verify. Try generating a fresh signature.');
+  await expect(verify).toBeDisabled();
+  await expect(verdict).toBeEmpty();
+  await expect(generate).toBeFocused();
+  await expect(generate).toBeEnabled();
+  const scan = await new AxeBuilder({ page }).include('#tab-sign')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await generate.press('Enter');
+  await expect(output).toContainText('Signature (17,088 B');
+  await verify.press('Enter');
+  await expect(verdict).toContainText('VERIFIED');
+});
+
 test('keyboard signing shows the full public key and the length of the signature preview', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('.');
