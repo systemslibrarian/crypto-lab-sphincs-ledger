@@ -223,11 +223,12 @@
                 <a href="https://doi.org/10.6028/NIST.FIPS.205">FIPS 205, Algorithm 22</a>.</p>
 
               <button id="btn-generate" class="btn-primary" aria-label="Generate a new keypair and sign the message">Generate Keypair &amp; Sign</button>
-              <div id="sign-spinner" class="spinner hidden" role="status" aria-live="polite">
+              <div id="sign-spinner" class="spinner hidden" aria-hidden="true">
                 <div class="spinner-dot" aria-hidden="true"></div>
                 <span>Signing — this is expected for conservative parameter sets...</span>
               </div>
-              <div id="sign-output" class="output hidden" role="status" aria-live="polite" aria-label="Signing result"></div>
+              <p id="sign-status" class="sr-only" role="status" aria-label="Signing result"></p>
+              <div id="sign-output" class="output hidden"></div>
             </div>
 
             <div class="panel card">

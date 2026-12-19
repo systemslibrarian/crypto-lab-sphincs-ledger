@@ -68,7 +68,8 @@ test('an interrupted ordinary signing run explains the missing result and suppor
   expect(scan.violations).toEqual([]);
 
   await generate.press('Enter');
-  await expect(output).toContainText('Signature (17,088 B');
+  await expect(output).toHaveText('Signature generated. Use Verify Signature to check it.');
+  await expect(page.locator('#sign-output')).toContainText('Signature (17,088 B');
   await verify.press('Enter');
   await expect(verdict).toContainText('VERIFIED');
 });
@@ -83,7 +84,11 @@ test('keyboard signing shows the full public key and the length of the signature
   await generate.focus();
   await page.keyboard.press('Enter');
 
-  const result = page.getByRole('status', { name: 'Signing result' });
+  const status = page.getByRole('status', { name: 'Signing result' });
+  const result = page.locator('#sign-output');
+  await expect(status).toHaveText('Signature generated. Use Verify Signature to check it.');
+  await expect(result).not.toHaveAttribute('role', 'status');
+  await expect(result).not.toHaveAttribute('aria-live', /.+/);
   const lines = (await result.innerText()).split('\n').filter(Boolean);
   await expect(result).toContainText('Public key (64 B):');
   expect(lines).toContainEqual(expect.stringMatching(/^[a-f0-9]{128}$/));
@@ -100,6 +105,7 @@ test('keyboard signing shows the full public key and the length of the signature
   await expect(page.locator('#verify-output')).toContainText('10 message bytes');
   await page.locator('#message-input').fill('Second message');
   await expect(result).toBeHidden();
+  await expect(status).toBeEmpty();
   await expect(page.locator('#verify-output')).toBeEmpty();
 });
 
@@ -111,7 +117,7 @@ test('the session signing chart exposes its sample count and duration in the acc
   await expect(chart).toContainText('No signing operations recorded yet.');
   await page.locator('#tab-btn-sign').press('Enter');
   await page.locator('#btn-generate').click();
-  const signing = page.getByRole('status', { name: 'Signing result' });
+  const signing = page.locator('#sign-output');
   await expect(signing).toContainText('Signature (');
   const duration = (await signing.innerText()).match(/Signing:\s+([0-9.]+ ms)/)?.[1];
   expect(duration).toBeDefined();
@@ -130,7 +136,7 @@ test('the signing chart scales bars to the displayed means', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('.');
   const generate = page.locator('#btn-generate');
-  const signing = page.getByRole('status', { name: 'Signing result' });
+  const signing = page.locator('#sign-output');
   const signWithDuration = async (duration: number) => {
     await page.evaluate((ms) => {
       const original = performance.now;

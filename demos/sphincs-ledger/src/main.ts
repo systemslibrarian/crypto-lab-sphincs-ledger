@@ -163,6 +163,7 @@ const paramInfo = document.getElementById('param-info')!;
 const messageInput = document.getElementById('message-input') as HTMLTextAreaElement;
 const btnGenerate = document.getElementById('btn-generate') as HTMLButtonElement;
 const signSpinner = document.getElementById('sign-spinner')!;
+const signStatus = document.getElementById('sign-status')!;
 const signOutput = document.getElementById('sign-output')!;
 const btnVerify = document.getElementById('btn-verify') as HTMLButtonElement;
 const verifyOutput = document.getElementById('verify-output')!;
@@ -230,6 +231,7 @@ function updateParamInfo() {
 let signingRevision = 0;
 function clearSigningResult(): void {
   signingRevision++;
+  signStatus.textContent = '';
   currentKeyPair = currentSignature = currentMessage = null;
   for (const output of [signOutput, verifyOutput, tamperOutput]) {
     output.replaceChildren();
@@ -260,6 +262,7 @@ btnGenerate.addEventListener('click', async () => {
   const msg = new TextEncoder().encode(messageInput.value);
 
   signSpinner.classList.remove('hidden');
+  signStatus.textContent = 'Signing the current message…';
   signOutput.classList.add('hidden');
   btnGenerate.setAttribute('aria-disabled', 'true');
 
@@ -288,6 +291,7 @@ btnGenerate.addEventListener('click', async () => {
       `<strong>Private key (${keyPair.privateKey.length} B):</strong> Bytes hidden.\n\n` +
       `<strong>Signature (${sig.length.toLocaleString()} B, first ${signaturePreview.length} B shown):</strong>\n${bytesToHex(signaturePreview)}…`;
     signOutput.classList.remove('hidden');
+    signStatus.textContent = 'Signature generated. Use Verify Signature to check it.';
 
     btnVerify.disabled = false;
     btnTamperSig.disabled = false;
@@ -303,6 +307,7 @@ btnGenerate.addEventListener('click', async () => {
     const failure = document.createElement('span');
     failure.className = 'text-danger';
     failure.textContent = 'Signing did not complete. No signature is available to verify. Try generating a fresh signature.';
+    signStatus.textContent = failure.textContent;
     signOutput.replaceChildren(failure);
     signOutput.classList.remove('hidden');
   } finally {
