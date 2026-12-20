@@ -36,7 +36,7 @@ export function renderHypertree(
   svg.style.margin = '0 auto';
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label',
-    `Hypertree for ${set}: ${params.d} stacked XMSS layers of height ${params.hPrime}, ` +
+    `Hypertree for ${set}: ${params.d} stacked XMSS layers of height ${params.hPrime}, with ${params.leavesPerLayer.toLocaleString()} leaves per tree. ` +
     `The bottom WOTS+ leaf signs the FORS public key. Each lower-layer XMSS root is signed by a WOTS+ leaf ` +
     `in the layer above. The top root PK.root and the public seed PK.seed form the public key. ` +
     `An illustrative amber path starts at a bottom-layer leaf; it is not parsed from a signature.`);
