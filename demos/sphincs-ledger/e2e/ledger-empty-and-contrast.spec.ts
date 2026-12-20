@@ -244,3 +244,38 @@ test('the Ledger keeps keyboard focus through adding and verifying an entry', as
   await expect(verify).toBeFocused();
   await expect(entries.locator('.ledger-entry')).toHaveCount(1);
 });
+
+test('ordinary Ledger verification announces completion and clears old evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await page.getByRole('tab', { name: 'Ledger', exact: true }).click();
+  const panel = page.getByRole('tabpanel', { name: 'Ledger', exact: true });
+  const status = panel.getByRole('status', { name: 'Ledger verification result' });
+  const add = panel.getByRole('button', { name: 'Add a new signed entry to the ledger' });
+  const verify = panel.getByRole('button', { name: 'Verify all ledger entries' });
+  const clear = panel.getByRole('button', { name: 'Clear all ledger entries' });
+  const message = 'Café\n🧪';
+
+  await expect(status).toBeEmpty();
+  await panel.getByRole('textbox', { name: 'Ledger message' }).fill(message);
+  await add.press('Enter');
+  await expect(status).toContainText('1 valid, 0 invalid out of 1 present entries');
+  await expect(status).toContainText('This does not verify author/time, order, completeness or trusted identity.');
+  await expect(add).toBeFocused();
+  const entry = panel.locator('.ledger-entry');
+  expect(await entry.locator('.entry-message').textContent()).toBe(message);
+  await expect(entry.locator('.entry-meta')).toContainText(`Signature scope: ${Buffer.byteLength(message, 'utf8')} UTF-8 bytes`);
+
+  await verify.press('Enter');
+  await expect(status).toContainText('1 valid, 0 invalid out of 1 present entries');
+  await expect(verify).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#tab-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await clear.press('Enter');
+  await expect(status).toHaveText('Ledger cleared. No entries remain.');
+  await expect(clear).toBeFocused();
+  await expect(entry).toHaveCount(0);
+  await expect(verify).toBeDisabled();
+});

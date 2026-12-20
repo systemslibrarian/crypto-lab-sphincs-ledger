@@ -1175,6 +1175,8 @@ const btnLedgerTamper = document.getElementById('btn-ledger-tamper') as HTMLButt
 const btnLedgerClear = document.getElementById('btn-ledger-clear') as HTMLButtonElement;
 const ledgerSpinner = document.getElementById('ledger-spinner')!;
 const ledgerEntries = document.getElementById('ledger-entries')!;
+const ledgerResult = document.getElementById('ledger-result')!;
+const ledgerEntryRows = document.getElementById('ledger-entry-rows')!;
 const ledgerTamperExpl = document.getElementById('ledger-tamper-explanation')!;
 const btnLedgerMetadata = document.getElementById('btn-ledger-metadata') as HTMLButtonElement;
 const btnLedgerReverse = document.getElementById('btn-ledger-reverse') as HTMLButtonElement;
@@ -1184,8 +1186,13 @@ const ledgerButtons = [btnLedgerAdd, btnLedgerVerify, btnLedgerTamper, btnLedger
   btnLedgerMetadata, btnLedgerReverse, btnLedgerRemove, btnLedgerReplaceKey];
 let ledgerBusy = false;
 
+function showLedgerResult(text: string): void {
+  ledgerResult.classList.toggle('output', text.length > 0);
+  ledgerResult.textContent = text;
+}
+
 function renderLedger() {
-  ledgerEntries.innerHTML = '';
+  ledgerEntryRows.replaceChildren();
   ledgerEntries.setAttribute('aria-busy', String(ledgerBusy));
   for (const button of ledgerButtons) button.disabled = ledgerBusy;
   for (const button of [btnLedgerTamper, btnLedgerMetadata, btnLedgerRemove, btnLedgerReplaceKey]) {
@@ -1194,7 +1201,7 @@ function renderLedger() {
   btnLedgerReverse.disabled = ledgerBusy || ledger.entries.length < 2;
   btnLedgerVerify.disabled = ledgerBusy || ledger.entries.length === 0;
   if (ledger.entries.length === 0) {
-    ledgerEntries.innerHTML = '<p class="muted">No entries yet. Add one above.</p>';
+    ledgerEntryRows.innerHTML = '<p class="muted">No entries yet. Add one above.</p>';
     return;
   }
 
@@ -1228,7 +1235,7 @@ function renderLedger() {
         <br>Signature scope: ${messageBytes} UTF-8 ${messageBytes === 1 ? 'byte' : 'bytes'} under this entry's supplied public key; no trusted author binding.
       </div>
     `;
-    ledgerEntries.appendChild(div);
+    ledgerEntryRows.appendChild(div);
   }
 }
 
@@ -1244,6 +1251,7 @@ async function runLedgerAction(action: () => void | Promise<void>, explanation =
   if (ledgerBusy) return;
   const focusedButton = ledgerButtons.find(button => button === document.activeElement);
   ledgerBusy = true;
+  showLedgerResult('');
   ledgerTamperExpl.textContent = '';
   ledgerTamperExpl.classList.add('hidden');
   ledgerSpinner.classList.remove('hidden');
@@ -1268,10 +1276,7 @@ async function runLedgerAction(action: () => void | Promise<void>, explanation =
     ledgerSpinner.classList.add('hidden');
   }
   if (result) {
-    const summary = document.createElement('div');
-    summary.className = 'output';
-    summary.textContent = `Message signatures checked: ${result.valid} valid, ${result.invalid} invalid out of ${result.entries.length} present entries. This does not verify author/time, order, completeness or trusted identity.`;
-    ledgerEntries.insertBefore(summary, ledgerEntries.firstChild);
+    showLedgerResult(`Message signatures checked: ${result.valid} valid, ${result.invalid} invalid out of ${result.entries.length} present entries. This does not verify author/time, order, completeness or trusted identity.`);
   }
 }
 
@@ -1347,6 +1352,7 @@ btnLedgerClear.addEventListener('click', () => {
   ledger.clearAll();
   ledgerTamperExpl.classList.add('hidden');
   renderLedger();
+  showLedgerResult('Ledger cleared. No entries remain.');
 });
 
 // ─── TAB 5: Security Basis ───
