@@ -261,3 +261,37 @@ test('the glossary agrees with the XMSS capacities of the selectable parameter s
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('balanced signature budget distinguishes partial and full exhaustion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  await page.getByRole('tab', { name: 'vs RSA / Dilithium' }).press('Enter');
+  const section = page.locator('#limited-signature-use');
+  const daily = section.getByLabel('Daily signatures across all workers');
+  const years = section.getByLabel('Years of use', { exact: false });
+  const keys = section.getByLabel('Independently managed keys');
+  const result = section.getByRole('status');
+
+  await daily.fill('1700704');
+  await years.fill('1');
+  await keys.fill('37');
+  await expect(result).toContainText('620,756,960 signatures');
+  await expect(result).toContainText('16,777,216');
+  await expect(result).toContainText('At least one key reaches the modeled limit.');
+  await expect(result).toContainText('32 additional signatures in total.');
+  await expect(result).not.toContainText('no remaining budget');
+  await expect(keys).toBeFocused();
+
+  await daily.fill('16777216');
+  await keys.fill('365');
+  await expect(result).toContainText('All modeled keys reach the limit.');
+  await expect(result).not.toContainText('additional signatures in total');
+  await keys.fill('364');
+  await expect(result).toContainText('Budget exceeded');
+  await expect(result).not.toContainText('reach the limit');
+  await keys.fill('366');
+  await expect(result).toContainText('Within this modeled budget');
+  const scan = await new AxeBuilder({ page }).include('#limited-signature-use')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

@@ -12,6 +12,15 @@ describe('draft per-key signature budget', () => {
     expect(assessSignatureBudget(totalFromTwoWorkers, 2n).status).toBe('within-model-budget');
     expect(assessSignatureBudget(3n, 2n).perKey).toBe(2n);
   });
+  it('counts capacity left when only some balanced keys reach the cap', () => {
+    expect(assessSignatureBudget(37n * limit - 32n, 37n)).toEqual({
+      perKey: limit,
+      remainingCapacity: 32n,
+      status: 'at-limit',
+    });
+    expect(assessSignatureBudget(37n * limit, 37n).remainingCapacity).toBe(0n);
+    expect(assessSignatureBudget(37n * limit + 1n, 37n).remainingCapacity).toBe(0n);
+  });
   it('refuses invalid key counts or negative usage', () => {
     expect(() => assessSignatureBudget(0n, 0n)).toThrow();
     expect(() => assessSignatureBudget(-1n, 1n)).toThrow();
