@@ -220,6 +220,13 @@ test('the signature budget applies the draft limit rather than the FIPS 205 secu
   await section.getByLabel('Independently managed keys').fill('3');
   await expect(result).toContainText('12,166,667');
   await expect(result).toContainText('Within this modeled budget');
+
+  const daily = section.getByLabel('Daily signatures across all workers');
+  await daily.fill('1e3');
+  await expect(result).toHaveText('Enter whole counts using digits only, without decimal points or exponent notation.');
+  await daily.fill('1000');
+  await expect(result).toContainText('365,000 signatures');
+  await expect(result).toContainText('Within this modeled budget');
   const axe = await new AxeBuilder({ page }).include('#limited-signature-use')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);

@@ -30,7 +30,7 @@ export function bindSignatureBudget(): void {
           : `At least one key reaches the modeled limit. The keys below the limit can cover ${remainingCapacity.toLocaleString()} additional ${unit} in total.`;
       }
       output.textContent = `Model total: ${total.toLocaleString()} signatures. Assuming balanced distribution, each independent key receives up to ${perKey.toLocaleString()}. Draft limit: ${DRAFT_SIGNATURE_LIMIT.toLocaleString()} per key. ${verdict}`;
-    } catch { output.textContent = 'Use whole numeric inputs; fractional counts are not accepted.'; }
+    } catch { output.textContent = 'Enter whole counts using digits only, without decimal points or exponent notation.'; }
   };
   for (const input of inputs) input.addEventListener('input', update);
   update();
