@@ -1,0 +1,26 @@
+[
+  {
+    "label": "SLH-DSA standard",
+    "citation": "National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024.",
+    "doi": "10.6028/NIST.FIPS.205",
+    "catalogId": "CL11486",
+    "checkedUtc": "2026-12-21",
+    "note": "The defining standard for the stateless hash-based signature scheme."
+  },
+  {
+    "label": "SHA-2 functions",
+    "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
+    "doi": "10.6028/NIST.FIPS.180-4",
+    "catalogId": "CL18621",
+    "checkedUtc": "2026-12-21",
+    "note": "The hash standard for the SHA-256 Merkle and WOTS teaching exhibits."
+  },
+  {
+    "label": "SHA-3 and SHAKE functions",
+    "citation": "National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, National Institute of Standards and Technology (U.S.), 2015.",
+    "doi": "10.6028/NIST.FIPS.202",
+    "catalogId": "CL11472",
+    "checkedUtc": "2026-12-21",
+    "note": "The hash and extendable-output-function standard used by the SHAKE-based SLH-DSA parameter sets."
+  }
+]
