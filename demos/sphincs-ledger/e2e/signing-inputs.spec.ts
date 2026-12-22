@@ -7,7 +7,9 @@ test('signing evidence belongs to the current message and parameter set', async 
   const generate = page.locator('#btn-generate');
   const verify = page.locator('#btn-verify');
   const verdict = page.locator('#verify-output');
+  const status = page.getByRole('status', { name: 'Signing result' });
   await message.fill('Café 🔒');
+  await expect(status).toBeEmpty();
   await generate.click();
   await verify.click();
   await expect(verdict).toContainText('VERIFIED');
@@ -25,12 +27,17 @@ test('signing evidence belongs to the current message and parameter set', async 
   await expect(page.locator('#sign-output')).toBeEmpty();
   await expect(page.locator('#peek-card')).toBeHidden();
   await expect(verify).toBeDisabled();
+  await expect(status).toHaveText('Inputs changed. Generate a new signature before verifying.');
+  await expect(status).not.toHaveClass(/sr-only/);
+  await message.fill('third signed message');
+  await expect(status).toHaveText('Inputs changed. Generate a new signature before verifying.');
   await generate.click();
   await verify.click();
   await expect(verdict).toContainText('VERIFIED');
   await page.locator('#param-select').selectOption('sha2-256f');
   await expect(verdict).toBeEmpty();
   await expect(verify).toBeDisabled();
+  await expect(status).toHaveText('Inputs changed. Generate a new signature before verifying.');
   await message.fill('');
   await generate.click();
   await verify.click();
@@ -105,7 +112,7 @@ test('keyboard signing shows the full public key and the length of the signature
   await expect(page.locator('#verify-output')).toContainText('10 message bytes');
   await page.locator('#message-input').fill('Second message');
   await expect(result).toBeHidden();
-  await expect(status).toBeEmpty();
+  await expect(status).toHaveText('Inputs changed. Generate a new signature before verifying.');
   await expect(page.locator('#verify-output')).toBeEmpty();
 });
 

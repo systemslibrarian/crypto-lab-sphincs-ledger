@@ -229,9 +229,11 @@ function updateParamInfo() {
   updateWotsScaleNote();
 }
 let signingRevision = 0;
+let signingNeedsRefresh = false;
 function clearSigningResult(): void {
   signingRevision++;
   signStatus.textContent = '';
+  signStatus.classList.add('sr-only');
   currentKeyPair = currentSignature = currentMessage = null;
   for (const output of [signOutput, verifyOutput, tamperOutput]) {
     output.replaceChildren();
@@ -246,15 +248,24 @@ function clearSigningResult(): void {
   btnVerify.disabled = btnTamperSig.disabled = btnTamperMsg.disabled = true;
   btnGenerate.removeAttribute('aria-disabled');
 }
-messageInput.addEventListener('input', clearSigningResult);
-paramSelect.addEventListener('change', () => {
+function retireSigningResult(): void {
+  signingNeedsRefresh ||= currentSignature !== null || btnGenerate.getAttribute('aria-disabled') === 'true';
   clearSigningResult();
+  if (signingNeedsRefresh) {
+    signStatus.classList.remove('sr-only');
+    signStatus.textContent = 'Inputs changed. Generate a new signature before verifying.';
+  }
+}
+messageInput.addEventListener('input', retireSigningResult);
+paramSelect.addEventListener('change', () => {
+  retireSigningResult();
   updateParamInfo();
 });
 updateParamInfo();
 
 btnGenerate.addEventListener('click', async () => {
   if (btnGenerate.getAttribute('aria-disabled') === 'true') return;
+  signingNeedsRefresh = false;
   clearSigningResult();
   const revision = signingRevision;
   const params = paramSelect.value as SphincsParamSet;
