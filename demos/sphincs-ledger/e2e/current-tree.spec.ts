@@ -11,6 +11,9 @@ test('the Merkle proof follows the selected leaf and current tree size', async (
   const leaf = page.locator('#leaf-select');
   const verify = page.locator('#btn-verify-leaf');
   const output = page.locator('#tree-verify-output');
+  const status = page.getByRole('status', { name: 'Leaf verification result' });
+  await expect(status).toBeAttached();
+  await expect(status).toBeEmpty();
   const tree = page.locator('#tree-container');
   await size.selectOption('4');
   await page.locator('#btn-build-tree').click();
@@ -27,11 +30,14 @@ test('the Merkle proof follows the selected leaf and current tree size', async (
   await verify.click();
   await expect(output).toContainText('Leaf 0 verification');
   await expect(output).toContainText('ROOT MATCHES');
+  await expect(status).toHaveText('Leaf 0 verified. The computed root matches.');
   await leaf.selectOption('1');
+  await expect(status).toBeEmpty();
   await expect.soft(output).toBeHidden({ timeout: 750 });
   await expect.soft(page.locator('#tree-caption')).toBeHidden({ timeout: 750 });
   await verify.click();
   await expect(output).toContainText('Leaf 1 verification');
+  await expect(status).toHaveText('Leaf 1 verified. The computed root matches.');
   await expect(output).toContainText(expected.slice(0, 32));
   const details = page.locator('#tree-proof-details');
   const proof = details.locator('pre');
@@ -53,6 +59,7 @@ test('the Merkle proof follows the selected leaf and current tree size', async (
 
 
   await size.selectOption('8');
+  await expect(status).toBeEmpty();
   await expect(details).toBeHidden();
   await expect(proof).toBeEmpty();
   await expect.soft(tree.locator('svg')).toHaveCount(0, { timeout: 750 });
@@ -87,6 +94,9 @@ test('the Merkle actions keep keyboard focus while hashing', async ({ page }) =>
     });
     await action.press('Enter');
     await expect(page.locator('body')).toHaveAttribute('data-merkle-hash', 'paused');
+    if (action === verify) {
+      await expect(page.getByRole('status', { name: 'Leaf verification result' })).toHaveText('Checking leaf 0…');
+    }
     await expect(action).toBeFocused({ timeout: 1200 });
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');

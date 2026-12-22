@@ -389,6 +389,7 @@ const leafSelect = document.getElementById('leaf-select') as HTMLSelectElement;
 const btnVerifyLeaf = document.getElementById('btn-verify-leaf') as HTMLButtonElement;
 const treeContainer = document.getElementById('tree-container')!;
 const treeVerifyOutput = document.getElementById('tree-verify-output')!;
+const treeCheckStatus = document.getElementById('tree-check-status')!;
 const treeProofDetails = document.querySelector<HTMLDetailsElement>('#tree-proof-details')!;
 const treeProofHashes = document.getElementById('tree-proof-hashes')!;
 const treeCaption = document.getElementById('tree-caption')!;
@@ -408,6 +409,7 @@ function setTreeBusy(busy: boolean): void {
 }
 
 function clearLeafResult(): void {
+  treeCheckStatus.textContent = '';
   treeCaption.hidden = true;
   treeCaption.replaceChildren();
   treeVerifyOutput.classList.add('hidden');
@@ -454,6 +456,7 @@ btnBuildTree.addEventListener('click', async () => {
   } catch {
     clearTree();
     treeCaption.textContent = 'Could not build the tree. Try again.';
+    treeCheckStatus.textContent = treeCaption.textContent;
     treeCaption.hidden = false;
   } finally {
     setTreeBusy(false);
@@ -467,6 +470,7 @@ btnVerifyLeaf.addEventListener('click', async () => {
   clearLeafResult();
   setTreeBusy(true);
   treeCaption.textContent = `Checking leaf ${leafIdx}…`;
+  treeCheckStatus.textContent = treeCaption.textContent;
   treeCaption.hidden = false;
 
   try {
@@ -501,6 +505,9 @@ btnVerifyLeaf.addEventListener('click', async () => {
 
     treeVerifyOutput.innerHTML = html;
     treeVerifyOutput.classList.remove('hidden');
+    treeCheckStatus.textContent = valid
+      ? `Leaf ${leafIdx} verified. The computed root matches.`
+      : `Leaf ${leafIdx} verification failed. The computed root differs.`;
 
     let nodeIndex = leafIdx;
     const siblings = authPath.map((hash, level) => {
@@ -517,6 +524,7 @@ btnVerifyLeaf.addEventListener('click', async () => {
     treeProofDetails.hidden = false;
   } catch {
     treeCaption.textContent = 'Could not finish the path check. Try again.';
+    treeCheckStatus.textContent = treeCaption.textContent;
   } finally {
     setTreeBusy(false);
   }
