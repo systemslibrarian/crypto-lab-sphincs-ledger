@@ -1,0 +1,238 @@
+{
+  "recordedAt": "2026-12-22T23:00:56.422Z",
+  "testFile": "src/__tests__/fors-reuse.test.ts",
+  "sourceSha256": "d14952125cf8b6acac006f0191511c7114e365d379698b556fdaaabc84bfc708",
+  "baselineArtifactSha256": "b54dfbe1a2b6db3c49903137b5bd10250fabacd653c54e2978cc3e0df8b243f8",
+  "restoredArtifactSha256": "b54dfbe1a2b6db3c49903137b5bd10250fabacd653c54e2978cc3e0df8b243f8",
+  "mutations": [
+    {
+      "name": "any message counts as the target",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "2203d084ea5085b78de314d19c4d96c424ca4ce90ba6049d35a27017ee008c24",
+      "failedTest": "needs the target message and a verifying signature, each on its own"
+    },
+    {
+      "name": "the public key is not compared",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "bc0dba5a9b10e52dcde3cd1d62448b9637fb2b1acc1c7e37535789bbe6ea35d0",
+      "failedTest": "needs the target message and a verifying signature, each on its own"
+    },
+    {
+      "name": "the target is dropped from the win",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "3fa34c82f0b59f2d7782dd34b98ce016f6e57ba7e8969e036644e720845a057c",
+      "failedTest": "needs the target message and a verifying signature, each on its own"
+    },
+    {
+      "name": "verification is dropped from the win",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "1f295c03c2c5c425ddd0b5e607af4ae044553048fe7edba4f0b375c98b6e0ab8",
+      "failedTest": "needs the target message and a verifying signature, each on its own"
+    },
+    {
+      "name": "the verifier reads R from the wrong byte",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "0fd624657e942c933da5f2883d99060d4106496d9b1149b673cd169a40ffc321",
+      "failedTest": "reproduces the independent fixture with the lab's FORS functions"
+    },
+    {
+      "name": "every tree climbs from the leaf that tree 0 selects",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "588d3e0206a9c5951cda7fc29ec22e03f014576585909f74f93c7923a9d00bc4",
+      "failedTest": "reproduces the independent fixture with the lab's FORS functions"
+    },
+    {
+      "name": "the last failing tree is named instead of the first",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "25105fe23d5eea5bffdc2bbef9a970b08e0ece89ee33d6da349e27fdf465f26a",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a leaf is taken without hashing its secret",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "da7935e9e9dd9f50885ef8afe53a6d6f8d94fc58e813d7f0a06f38d77ef2e8d7",
+      "failedTest": "reproduces the independent fixture with the lab's FORS functions"
+    },
+    {
+      "name": "fewer trees than the card says",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "76ce9f92bc57de5aee5565644f8044494c18cea0ae29da0650d152de4bdf63b0",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "lower trees than the card says",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "7971d2e75626e547d9a4686483dc11ca326fae6a456b8f3e7daee85581be7808",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "R has two bytes",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "bf05fa4b336e7f44e5d920642feae87fe8a16c169da2609a13604d87e7e39c85",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "more values of R than one byte holds",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "b93e0fe3c28335b7cec2143f5faf90ce3b0ea85491f76e869b74b90d11918311",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "one more signature than the page says",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "1ace4e151d6fa3f3ac6e5c363445b44ce6e647c51f7d99c141968f57a2e54dc8",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "the signing limit is not enforced",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "33ce4f2a5f082ce1aa1c701bd537a03d7c0bfb146a76f2740ae293b0bff4a734",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "more free info calls than the page says",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "96809899afd2762b7ca7c1b5a90bec66c4455eba4ac3520bb589031755e68bd7",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "the info limit is not enforced",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "33c701efc80c76d949f799509cf00500aa0dd843343f3093f720f6ac6f22ccb4",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "longer messages than the page says",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "3c98685d8c2638283dedd755147c48e92f77ae6bd4494949684d5d90060dee06",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "the signer takes a message that is too long",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "4c9ea9875bd35f5d391fd13d56d5e47edb93b586a844e814d20ff654e3b9761c",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the signer takes an empty message",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "61ff8b11499b0979b8da1cd8794830ebc151d072d5ec16e7d17120acce333ac5",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the signer signs the target",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "c84331a45a26043a75b3094b7ba0edea5571c269d95fc0838b7035857b2aaa04",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the signer takes text",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "00fb75e742039a4c25fed99ea23708a7bf6531cee6ea4e158897d2bed150f372",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() accepts an argument",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "e6d82118def54a71fea2c919364238e99e0cafab255ad6fb762e60d6d1f6ee48",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a signature of the wrong length is read",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "a30f458fd4466570b51d1253230e8462b276a16b1d74dfcae211c603fb3c1d57",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the message may be text",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "73bd5f27f17c867273a0f3b656c511a26145395c892dfaa4e87edf76c8ae3f34",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the signature may be text",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "335ee6fae4b5903d3956d8923c814cdfb03a76efe9c3a737cb4b6836783388db",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "an extra item in the answer is ignored",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "fb60579325220a643d153e2b14e6fde56dc31ffbc8e71087f81fd387a06b95fd",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() hands out a root instead of the public key",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "9da450936e12c45132b4f790caec9b69a3b84fc0c188c48ff01a8d4574823e21",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "info() also discloses a leaf secret",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "771bd5285a2419d9b84b152e0a732a1e514a306bd304c383a35fef2753f46629",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "info() withholds the target",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "732b36093b351da2093355cb7d3cb47582f320a91369ef00d801278866f6a5cf",
+      "failedTest": "pins the toy sizes, the limits and what info() discloses"
+    },
+    {
+      "name": "every game has the same key",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "109e6277278e923d742b931b9c4ec4862e1d2dccfc3d1acdbad7d2231d97a276",
+      "failedTest": "draws a new key, a new target and a new R for every signature"
+    },
+    {
+      "name": "every game has the same target",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "5880163951e723429140828fe221125f3c9bf99c3801b44fff445652877a10b5",
+      "failedTest": "draws a new key, a new target and a new R for every signature"
+    },
+    {
+      "name": "the signer always uses the same R",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "8e645b23458ee922b1d40e7120e400b7dc19f3cfc41220e1b18b2a4ea3d7621a",
+      "failedTest": "draws a new key, a new target and a new R for every signature"
+    },
+    {
+      "name": "the signer reveals the neighbouring leaf",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "ef937d426d89b698cdc61343f7ed52bf6972ef7910fb0728d31ec8ebee8874cd",
+      "failedTest": "reproduces the independent fixture with the lab's FORS functions"
+    },
+    {
+      "name": "a revealed leaf counts in any tree",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "878106b0db0e6d627aa1bc57cf1ee378087dff63600bea14098b982352758c7e",
+      "failedTest": "reproduces the independent fixture with the lab's FORS functions"
+    },
+    {
+      "name": "revealed leaves are not tracked",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "ec611b2766b0ddaf0a6754a48472a098419234a2ca6fff2da023da18b57017d3",
+      "failedTest": "records the coverage and both conditions with the result"
+    },
+    {
+      "name": "signatures are not counted",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "bbf56801126faaf6d06322309924abccba3319cb3d28cf2a80147f1f2617b0cf",
+      "failedTest": "records the coverage and both conditions with the result"
+    },
+    {
+      "name": "the chance for one R skips a tree",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "331d5ced48eddfb22a95ddb6debc7fa3ce09f83e3e0af2fb0f6756859f6ca291",
+      "failedTest": "records the coverage and both conditions with the result"
+    },
+    {
+      "name": "a failing leaf is always called unrevealed",
+      "file": "src/challenge/fors-reuse.ts",
+      "artifactSha256": "b35bdeb84faf76dad2706ad52427e3549ef186f24f2303424beec48b18318bc9",
+      "failedTest": "names the first thing that went wrong in plain words"
+    }
+  ],
+  "allKilled": true
+}

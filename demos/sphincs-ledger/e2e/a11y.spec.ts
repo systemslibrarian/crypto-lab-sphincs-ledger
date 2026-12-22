@@ -169,3 +169,19 @@ test('no WCAG A/AA violations in dark theme (all demos driven)', async ({ page }
   await scan(page);
 });
 
+test('no WCAG A/AA violations with a finished and a stopped Challenge', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.locator('#tab-challenge').click();
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await killMotion(page);
+  await scan(page);
+  await page.locator('#student-code').fill('def forge(oracle) -> tuple[bytes, bytes]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scan(page);
+});

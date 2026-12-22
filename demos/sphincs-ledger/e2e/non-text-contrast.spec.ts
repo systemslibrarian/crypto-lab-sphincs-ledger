@@ -32,7 +32,9 @@ test('every interactive control boundary clears 3:1 against what sits behind it'
   await page.goto('');
   await page.mouse.move(0, 0);
 
-  const tabs = await page.$$eval('[id^="tab-btn-"]', (els) => els.map((e) => e.id));
+  // Every tab, the Challenge tab (id tab-challenge) included.
+  const tabs = await page.$$eval('[role="tab"]', (els) => els.map((e) => e.id));
+  expect(tabs).toContain('tab-challenge');
   expect(tabs.length).toBeGreaterThan(1);
 
   const failures: string[] = [];

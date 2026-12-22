@@ -40,6 +40,7 @@ import { computeForsIndices, buildFors, illustrativeForgeryProbability } from '.
 import { renderFors } from './visualization/fors';
 import { renderHypertree } from './visualization/hypertree';
 import { Ledger } from './ledger/ledger';
+import { mountSphincsLedgerChallenge } from './student-challenge';
 
 type ThemeMode = 'dark' | 'light';
 
@@ -90,7 +91,9 @@ function recordSpeed(paramSet: string, ms: number) {
 // ─── Tab switching ───
 const allTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
 
-function activateTab(btn: HTMLButtonElement) {
+const CHALLENGE_HASHES = ['#challenge', '#student-adversary', '#attack-challenge'];
+
+function activateTab(btn: HTMLButtonElement, focus = true) {
   allTabs.forEach((t) => {
     t.classList.remove('active');
     t.setAttribute('aria-selected', 'false');
@@ -103,11 +106,20 @@ function activateTab(btn: HTMLButtonElement) {
   btn.classList.add('active');
   btn.setAttribute('aria-selected', 'true');
   btn.setAttribute('tabindex', '0');
-  btn.focus();
-  const panel = document.getElementById(`tab-${btn.dataset.tab}`);
+  if (focus) btn.focus();
+  // Each tab names its own panel; the Challenge panel is not called tab-challenge.
+  const panel = document.getElementById(btn.getAttribute('aria-controls') ?? `tab-${btn.dataset.tab}`);
   if (panel) {
     panel.classList.add('active');
     panel.classList.remove('hidden');
+  }
+  // The address names the Challenge while its tab is open, and only then.
+  if (btn.dataset.tab === 'challenge') {
+    if (location.hash !== '#challenge' && !location.hash.startsWith('#share=')) {
+      history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    }
+  } else if (CHALLENGE_HASHES.includes(location.hash) || location.hash.startsWith('#share=')) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
   }
 }
 
@@ -1536,3 +1548,26 @@ function renderSpeedChart() {
 }
 
 renderSpeedChart();
+
+// ─── Challenge tab ───
+// The panel is drawn once and never again, so a student's program survives a change of tab.
+// #challenge, the two older names and #share= links open this tab, at load and on hashchange.
+const challengeTab = document.getElementById('tab-challenge') as HTMLButtonElement | null;
+const challenge = document.getElementById('challenge');
+if (challengeTab && challenge) {
+  const openChallengeFromAddress = (): boolean => {
+    const shared = location.hash.startsWith('#share=');
+    if (!shared && !CHALLENGE_HASHES.includes(location.hash)) return false;
+    if (location.hash === '#student-adversary' || location.hash === '#attack-challenge') {
+      history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    }
+    activateTab(challengeTab, false);
+    return true;
+  };
+  const opened = openChallengeFromAddress();
+  mountSphincsLedgerChallenge(challenge);
+  if (opened) challenge.scrollIntoView({ block: 'start' });
+  window.addEventListener('hashchange', () => {
+    if (openChallengeFromAddress()) challenge.scrollIntoView({ block: 'start' });
+  });
+}

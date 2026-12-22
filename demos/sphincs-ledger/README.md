@@ -16,6 +16,10 @@ read as context rather than part of the core story. A collapsible **plain-Englis
 introduces the load-bearing jargon (WOTS+, FORS, XMSS, hypertree, authentication path, nibble,
 `base_2b`) before the FIPS references, and heavy terms carry a dotted-underline tooltip on first use.
 
+The last tab, **Challenge** (under a *Practice* divider), turns the FORS leaf coverage lesson into an attack that you
+write yourself in Python: collect signatures under one toy FORS key, then forge a signature on the one message the
+signer refused to sign, and compare how often that works with the chance you calculate.
+
 1. **Hash-based mathematical assumptions** — SPHINCS+ security proofs rely on properties of the hash construction (PRF security, second-preimage / target-collision resistance, interleaved target-subset resilience), without algebraic assumptions such as factoring, discrete log or lattice problems. Plain collision resistance alone does not set the security level. These proofs do not establish that an implementation protects secrets against physical leakage.
 
    **Implementation research — 24 October 2026:** [*SHAKEing SLH-DSA with Non-profiled SCAs*, ePrint 2026/2584](https://eprint.iacr.org/2026/2584), received 21 October and approved 24 October, is a **preprint; attack-model-conditional**. The authors report full secret-seed recovery using non-profiled correlation power analysis on SLH-DSA-SHAKE on a 32-bit microcontroller, enabling forgery. The attack requires physical power measurements; it is not a mathematical break of SLH-DSA or SHAKE. This lab uses SHA-2 variants only and does not reproduce the experiment; the paper does not establish that this browser engine is vulnerable. See the visible **Security Basis** note.
@@ -28,10 +32,42 @@ introduces the load-bearing jargon (WOTS+, FORS, XMSS, hypertree, authentication
 7. **Sign & Verify — with a "Peek inside" bridge** — Generate a keypair and sign with the real `@noble/post-quantum` SLH-DSA. The verdict identifies the number of message bytes verified with the generated public key. The mechanism shows the actual signature prefix R and explains that the digest uses R, both public key components, and the framed message. Identifying a signer requires an independently trusted binding to that key. The private key bytes are hidden. After signing, a **Peek inside** toggle expands a schematic of the fixed pipeline — FORS pubkey → bottom XMSS leaf → climb *d* layers to the root. Noble does not expose the signature's internal indices, so the amber route is explicitly illustrative rather than parsed from that signature.
 8. **Independently signed messages** — The historical Ledger tab/API collects signatures over message bytes under fresh, self-supplied per-entry keys. Author/time are unsigned; ordering, completeness and trusted key-to-author binding are not verified. Metadata/reorder/remove/key-replacement exercises run the real verifier and explain why valid message signatures do not authenticate the collection or the typed author. A replaced key/signature is ordinary signing with a different key, not a forgery under the original key. Changed-message verification still fails. Reloaded records remain **NOT VERIFIED** until an actual verification runs; stored verdict flags are not trusted. An authenticated append-only protocol would additionally need signed sequence/predecessor commitments and an externally trusted checkpoint; a hash chain alone cannot detect arbitrary truncation.
 9. **Parameter set comparison** — The four SHA-2 sets available in the lab (128f, 128s, 256f, 256s), with session signing times and size comparisons against RSA, Ed25519, and ML-DSA. FIPS 205 also defines two SHA2-192 sets and six SHAKE sets.
+10. **Challenge — forge with a reused FORS key** — A Python workspace in the page (Pyodide) and a take-home kit. Each game makes a new teaching FORS key with 14 trees of 16 leaves; the student's program asks for up to 32 signatures, then searches the 256 values of a one-byte randomizer R for one that makes the target select only revealed leaves. The page measures the success rate over fresh games. See [Challenge](#challenge-forge-a-fors-signature-from-reused-leaves) below.
 
 ### Where the real parameters now come from
 
 The FORS and Hypertree tabs surface the internal parameters (`k`, `a`, `t`, `d`, `h`, `h′`) that were previously invisible. **These values are read directly from `@noble/post-quantum`'s exported `PARAMS` table** — the same library that performs the actual signing — not re-typed by hand. The noble *signer* object only exposes `keygen`/`sign`/`verify`/`lengths`; the numeric parameters live in the separately-exported `PARAMS` record, which `src/crypto/params.ts` imports.
+
+## Challenge: forge a FORS signature from reused leaves
+
+The **Challenge** tab (also opened by `#challenge`, and by the older links `#student-adversary` and
+`#attack-challenge`) runs the student's own Python against fresh games, judged by this lab's real functions
+(`computeForsIndices`, `buildFors`, `verifyAuthPath`, SHA-256) in `src/challenge/fors-reuse.ts`.
+
+- **The key.** Every game draws a new 32-byte seed for a FORS key in the lab's teaching model: k = 14 trees (the k of
+  SLH-DSA-SHA2-128s), each of height a = 4, so t = 16 leaves, the reduced size that the FORS tab draws. The public key
+  is SHA-256 of the 14 roots. The game also makes a new target message, `Transfer 99 tokens to Eve (entry …)`.
+- **What the program receives.** `oracle.info()` returns `{"target": bytes, "public_key": bytes}` (free, at most 8 calls).
+  `oracle.sign(message)` signs 1 to 256 bytes, never the target, with a fresh random one-byte R and returns the signature:
+  R, then for each tree the secret of the selected leaf and its 4 sibling hashes, 1 + 14 × 160 = 2,241 bytes. At most 32 calls.
+- **What it must return.** `def forge(oracle) -> tuple[bytes, bytes]:` returning `(target, signature)`.
+- **Win rule.** The message is the target, and the signature verifies: SHA-256(R ‖ message) through MGF1 and `base_2b`
+  selects one leaf per tree, each secret climbs its path to a root, and the hash of the 14 roots equals the public key.
+  A wrong return type, a signature that is not 2,241 bytes, a 33rd signing request, a wrong argument or signing the target is
+  an error, never a win.
+- **Predicted results.** After N signatures one value of R works with chance p = [1 − (15/16)^N]^14 (the Collision
+  Tolerance tab's formula with t = 16, k = 14), and a search over all 256 values of R wins with chance about
+  1 − (1 − p)^256: 0 for N = 4 (p ≈ 1.0 × 10⁻⁹), about 0.4 for N = 16 (p ≈ 2.1 × 10⁻³), and 1 for N = 32 (p ≈ 0.15,
+  about 38 working values). The worked solution uses 32 signatures and loses a game only when none of the 256 values works (about once in
+  10⁸ games); the starter and the control
+  (the same solution with 4 signatures) win none.
+- **The kit.** `python/` holds the same game for a student's own computer (Python 3.10 or newer, standard library
+  only): `oracle.py`, `run_game.py`, the starter and the worked solution, and `tests/` with a fixture computed by a
+  separate script with Python's `hashlib` and checked with the OpenSSL command line. The page serves it as
+  `sphincs-ledger-python-kit.zip`.
+
+The one-byte R is the search budget of this toy: real SLH-DSA uses an R of 16 to 32 bytes, trees of 64 to 16,384 leaves,
+and lets the digest choose which of at least 2^63 FORS keys signs, so one FORS key signs only a few messages.
 
 ## Run Locally
 
@@ -54,8 +90,9 @@ Output goes to `dist/`. The demo runs fully offline — no external CDN dependen
 ## Tests
 
 ```bash
-npm test        # vitest — crypto unit tests (run once)
-npm run test:a11y   # Playwright + axe-core WCAG A/AA gate
+npm test        # Python kit tests, then vitest — crypto and Challenge unit tests (run once)
+npm run test:a11y   # Playwright + axe-core WCAG A/AA gate, Challenge browser tests included
+npm run test:challenge-mutations   # deliberate mistakes in the Challenge game; each must be caught
 ```
 
 `npm test` runs a [vitest](https://vitest.dev) suite over the crypto layer and is
@@ -99,9 +136,28 @@ so a broken crypto path fails the deploy). It covers:
   candidates. If either side of that gap ever closes, this fails.
 - **Merkle auth paths** — every leaf verifies via its path (round-trip), and a
   tampered leaf, wrong index, or tampered path is rejected.
+- **Challenge game** (`fors-reuse.test.ts`) — reproduces an independent fixture
+  (roots, public key, indices, a full signature and a forgery) with the lab's own FORS
+  functions; the reuse attack wins fresh games with 32 signatures and loses with 4; every
+  game has a new key, target and randomizer; each win condition, explanation, limit and
+  refusal is tested on its own.
 
 The a11y suite (`test:a11y`) runs against the production build and asserts zero
 WCAG 2.0/2.1 A + AA violations in both themes.
+
+## Build & Verify
+
+Run these in `demos/sphincs-ledger`. The Pages workflow runs `npm test`, `npm run build` and `npm run test:a11y`.
+
+| Command | What it checks | Count |
+|---|---|---|
+| `npm test` | Python kit tests (`python/tests`), then the vitest suite in `src/__tests__` | 9 kit tests, 109 unit tests in 12 files |
+| `npm run build` | reading list check, publish-request check, `tsc`, Vite build | — |
+| `npm run test:a11y` | Playwright against the production build: axe, keyboard, contrast, claims and the Challenge | 72 browser tests in 17 files |
+| `npm run test:challenge-mutations` | each deliberate mistake in `scripts/challenge-mutations.mjs` must make its named test fail | 38 mistakes |
+
+The Challenge part of the unit suite is `src/__tests__/fors-reuse.test.ts` (9 tests); its browser part is
+`e2e/challenge.spec.ts` (13 tests) and one test in `e2e/a11y.spec.ts`.
 
 ## SPHINCS+ Implementation
 
@@ -154,6 +210,7 @@ the `s` sets use **fewer tall** ones:
 | FORS trees + public key | **Parallel reconstruction** — our own model (noble exposes no FORS internals); trees drawn/rooted at reduced height, digest modeled with SHA-256 + MGF1 |
 | Hypertree diagram | **Illustrative** — real `d`/`h`/`h′`; XMSS trees drawn as schematic triangles |
 | FORS leaf coverage | **Illustrative estimate** — matches for one fixed key under independent uniform draws |
+| Challenge FORS key | **Teaching model, reduced** — the lab's FORS model with k = 14 trees of 16 leaves and a one-byte R; real SHA-256, signatures from `buildFors`, checked with `verifyAuthPath`; not SLH-DSA, which also signs the FORS public key with the hypertree |
 | Historical Ledger tab/API | **Independent message signatures** — sessionStorage persistence; unsigned metadata, no authenticated order/completeness, no trusted identity binding, consensus or networking |
 
 ## Honesty Notes / KNOWN-GAPS

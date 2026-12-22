@@ -8,6 +8,7 @@ test('horizontal tabs preserve scrolling keys and let Tab reach the selected pan
   const sign = page.getByRole('tab', { name: 'Sign & Verify', exact: true });
   const tree = page.getByRole('tab', { name: 'Hash Tree', exact: true });
   const compare = page.getByRole('tab', { name: 'vs RSA / Dilithium', exact: true });
+  const challenge = page.getByRole('tab', { name: 'Challenge', exact: true });
   await sign.focus();
   for (const key of ['ArrowDown', 'ArrowUp']) {
     await page.keyboard.press(key);
@@ -30,13 +31,20 @@ test('horizontal tabs preserve scrolling keys and let Tab reach the selected pan
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(treeScan.violations).toEqual([]);
 
+  // Challenge is the last tab, after the reference tabs.
   await tree.press('End');
+  await expect(challenge).toBeFocused();
+  await challenge.press('Tab');
+  await expect(page.getByRole('tabpanel', { name: 'Challenge' })).toBeFocused();
+  await challenge.press('ArrowLeft');
   await expect(compare).toBeFocused();
   await compare.press('Tab');
   await expect(page.getByRole('tabpanel', { name: 'vs RSA / Dilithium' })).toBeFocused();
   await compare.press('Home');
   await expect(sign).toBeFocused();
   await sign.press('ArrowLeft');
+  await expect(challenge).toBeFocused();
+  await challenge.press('ArrowLeft');
   await expect(compare).toBeFocused();
 
   const scan = await new AxeBuilder({ page }).include('.tabs').include('#tab-compare')

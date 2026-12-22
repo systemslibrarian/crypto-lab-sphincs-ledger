@@ -1,0 +1,338 @@
+{
+  "source": "Values for this lab's teaching FORS model (k = 14 trees, a = 4, t = 16 leaves, one-byte R), as described in src/crypto/fors.ts. sha256_abc is the published SHA-256 example of FIPS 180-4.",
+  "computed_with": "A separate Python 3 script using hashlib only (not the lab's TypeScript and not python/oracle.py); SHA-256 of the seed input, the roots and \"abc\" cross-checked with the OpenSSL command line (openssl dgst -sha256).",
+  "k": 14,
+  "a": 4,
+  "t": 16,
+  "r_bytes": 1,
+  "signature_bytes": 2241,
+  "sha256_abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "secret_3_9": "0e844f2734c48b9ec130bc98fdc49cc97fdc20d9c042b77545378431e4f91b94",
+  "roots": [
+    "ff3466b34948a9d3eb375806c733aa117959d43ffd1bb6d5c07b2a4f3b404f85",
+    "76a9441abadbde42163965e720a30b5826dcbc2db37753b52ecfe8c86a80c7bd",
+    "aacd1a757a011ed80ea3e93fc48adba552b1e626864f0fe8c73ddc73cb76ec21",
+    "6a94216d0c6c6116068f9416e4c912e30522d1638e37a6dd0690232f74d2cc47",
+    "b4172a59af59e75b690fea36617e5867ed8ea1c7d94e0fa03d8658a8a0361932",
+    "b614b11ffc30b221a9cb3327920d53418ba5e5058ec96129a7a4350824470a52",
+    "d7b7bb6175958179c4b24993258c560e887489a3643c859adadb177260fa8ad0",
+    "a7f51f4ea2fd7a0004ff90034598c607e873fa0ab3ea50ce8c1be681c017abdf",
+    "099162599c8f8210aa754f3cab8a7a00736efecd32e741d53c0236678cd39ce9",
+    "cf1bbdf92f3b510e7df6f8301cff9004d64f57c6902b0c86975cd6fb9f86e2f9",
+    "796ff3e677ca02861025ebf1e06765e0bf33f108160c20f7ee7894f27232e882",
+    "49a4cd108a50e8900f396dca94fabcd4f12804a7d3054b89cdf10eea08a4a92b",
+    "8ca3bf402c35455bbdf07927493e65a3b5ce28579aedaee60bb9c1be2da3a090",
+    "5726b05609ae679fef68ab7a91b39d8c36e2c89303f5c38fb05a0bb2604f20d1"
+  ],
+  "public_key": "bb79a86b0f436e4cb86d66e8ab84670469f2001ebcf9cfd47fc3f6494bdc462f",
+  "indices": [
+    {
+      "r": "00",
+      "message": "Transfer 10 tokens to Bob",
+      "indices": [
+        8,
+        14,
+        2,
+        0,
+        3,
+        8,
+        14,
+        3,
+        0,
+        2,
+        14,
+        0,
+        7,
+        4
+      ]
+    },
+    {
+      "r": "ff",
+      "message": "Transfer 99 tokens to Eve",
+      "indices": [
+        8,
+        10,
+        3,
+        13,
+        2,
+        13,
+        7,
+        8,
+        3,
+        10,
+        8,
+        5,
+        5,
+        9
+      ]
+    },
+    {
+      "r": "2a",
+      "message": "note 0",
+      "indices": [
+        13,
+        2,
+        6,
+        7,
+        6,
+        4,
+        2,
+        9,
+        4,
+        0,
+        15,
+        6,
+        15,
+        2
+      ]
+    }
+  ],
+  "signature": {
+    "r": "2a",
+    "message": "note 0",
+    "signature": "2a240030659784dc67a498e1fe1508c3fc6427292271c46269e90b5f3260cdd2ca7ae9a645bbec50cc6cd19801cfedeab7cc3732957349f53312da1c9b0cef3e375a0c73695cb8dd3f69f6f57a4c88d1c1cef036747355946d471b3538bbd8661b81781a021e0fd5c14224f1c6cbb0f17684873632e2595a256fa3ae98eda221aea13a1cfcc38b64b68012f29acc8aed78cae1984364300627e439fd4289b5b30bb299067e8a4b05d66a48e5fbb9aab707a5104948e31e9e5b851f26caee3f8d412000289d048ac6091f37bed6cbcf6ef36f9460304f6f8ec5a14839049833119ede71ee40975578b3be649855328c0341f097506c899197e1bac46c54feabd4dab4c82563c8cfeb09615462004646c761e72556632c7ad849bbf362576645950fc8d3c8afb3c9bcefd75798e7d9934b014f9edc19376529469ec7dd684837122b8cb2c74f1841f85ade28c7edf6bf97d8db021bc624ee7a6c711fb3897efdceb6c5878941e59019cc894f77c42f1b2fe0a8336f9b5c7e027369c63ac09f39250bef80d8286a6ac169c880d77d482ec1865d55a06d4e8dcbd8b4eb872395fa078c0830230646ac9af79f3d60e895fa61b8907ef348c77321520a72ba0c4ecafb978b71138033d3966b42bdb14d73243b1d87af3b0ba474a8880ae0f9136836f559ffd74f7927fc3a759d88b2c54d48448e74bca0f6c9a1bcc842c84442bf431a89a0edc8f3a8da3c1f760705ac789d1be2abfd91912ec351d0c2fb5f48f5231c07e5ed1dc7b61adb38ea0bfda53e15fa0bbc7beab9406a94e5fd848742af7695dd26f05b3e92d3b7e618c513afc5bde417d1ba6f892045d9ac585323340160949e810899a4a72893cca5196e381469f2fcd2c8895c3a0363a5ca8c376167db92d9a4c3c82907b67ea4f227313f3dfbf94597ac80a6121c0f01190e6c86ba77076ab012caa1d547e4273c8e66a66a15a63b5b3a7159baa66c446b3a941617f953af8e1ad06c359fd6a0fdf1aacc75b6a5522963d012618c2fda528f61fa416c20062951f0c45cc139b44911b765f5ecc674370d61d55817e40cf2d11fe119d260ee8cd0483899139a6660d9d08f15a9d6ba9285cbd8adbeda66dd1c4b4095f0441875bc32da07803a05f9f6917a818fd9790be3ffd82f5547391a99063a6401b53ab740b482fbef01d1f08133560e4e4101fce473fa9f13dbda1f1840548859c2352bb8825620aa533162021aa2cea47f87537d87396b42a4f7706c3a8402a09995c5d837a152b8931f9822f82ae3f364c4e5315c4a5d85de51df0096fe29ca9615db290f9db09fc3d397a15089896ed64a35b5109ef12cc2a43126260f4d3eb3c319ab8a048fdd92b3d507703ef430aa651ab19b2df3e75bc628e47df63f248137805e8deb745490a82805d34765a603c3529a39696bc89d6425cbbf17fc99633a716251f523aeecab637c829a97adbd7c3028db287b96f321060e0371bc8368d5982df31e0bba6c6535b87d569a59b8b53118778ea34f4e61d2d2d28e76576256ffede52aa38d6b56d29616f28d14c5c1c2cebf91b6c529c5baf4eeb523fff1cb43e9f9747f18cc11c161a2259263864ea13e60eff400ce1b22ec186dce4838a4e30ee139b7e2011553d7575d93ba718aafd427e71100f301e2f6f5a9ef4f9ca15df434107162db842d18e3f3db162866889ded8a13382d1587722cc7647c2cdb1ec142267b4335533524fd2b0caf952adea68339e7395460b6456e9a593e5324f3329eee3846a2338ea114f06559022dc24374efd032cfc25df96fe21453ce394bb175cdaccc4a33219df9739fadea79ff0cfd219eb9218411b45df15910654e9d6da9fd9b0e47f23497501f26f2842afa012b6cd80a9d673bc53cbe0449ed1f3fbde87bcf985b701e02d1085c004483d077b2c8739e70782f2d461a0f652f521646804e4612db5e1f6f40e76490748f95dd4fe2069739303048750a8aecdc20c18a2eb343a0b381f74729062be12a5547f8b1f515f0b8af887f6b622147f4e6ac3df33f14104f9f74abac25fc85aafabf60c35aa2e739fabb40f38562829d9904b79fc64fef012c64c4e5679975a7968e2e5d6fe060fcea679279382a1f081fb5c9f704afd262a89088504bea31b60c3d11649aea1a1505e3e77c0f92217dc769813380720e5a57d8b355080edbb455b33fdc0f5741fd7d2ac5e95fba4720d5f416ea9c8d226bfb795fcd7edcfb21863d38d411874d4e93db3cc83bf5816066ad8a9004e5faeedddbbe403055d490942515cfa7e9d1eef2e1d0fd46fe3a2bc30d1ba63580886265818a5fce76b5acb95c956598db3aa6478f9f368dbc54f54db49b838c7ca19d7c961d92ad06989318bc28f912df2983e1a8bd9e85c71b8dcc2f832b85a0432b8b2f2d4a2eb188d01fa2851794cca8c2b176c4ec75835fe7e911aaca907710a1f096c32e57e8f794f81c4d1bcab9f76ae079a39d1e3cd47946c99e9e435fd3178b204816ba5114200c04c2dbd7d1d2e068ecf7c35859cb5de04d71e42f0c8974058715ad08710bc1ec7d37ef1e2b3ba9424a25ac187491566c951df5eaa129bec9e5495a1e468417087c29a2acef893e7a698f8504a586a4ed2cbbf1831c546ea5d6031099295de992b913ddb298c846a3a51a3f5a6cdfda28be297afe2d1125cfa3cd054dd9c5d09ebeffa38bea18fcde2ad0f9069064755f6f36b677ddd921f6c44950b1481d2d5169d67e0d747d34512cce5a6a8eb68bc9f4afc940f03a16929021fcd057b47538cce1f73085fefb8f0c65870389827a38db3b5dced0bb67181a54ebe03c3befa34f8b687cfa779ad89e05f23391ff9b34e5a3c9f45adb2a1a9428e2862504e4943d99ca7da6179b46377ac1040acc918e926f67f69ef7f5056d186ad84924faacd7dac5b3a9a8e6d601ff407b8cc5bd17bfabf50aa944a7c81594e38ebb12ee0ea1843fcb02543e54cc4f469e7d950ae0962e97ac1313f41a909387f04b89823933e5569679b082db6b56435ca1d5f5cfa5dfffb4f0a242911c36b795972262674784cf6b18779d6d252861865879ab02f3ced4ca1a56bc0e408875e327c32b02b57a4e3d57d8bb69ffa7c80207e213dd7a748f5c272690d8c08fb42eff47e18fa237dfdf6de1de2ee196902bffe12a5d"
+  },
+  "target": "Transfer 99 tokens to Eve (entry 0badc0de)",
+  "many": {
+    "signed": [
+      {
+        "message": "note 0",
+        "r": "0b"
+      },
+      {
+        "message": "note 1",
+        "r": "30"
+      },
+      {
+        "message": "note 2",
+        "r": "55"
+      },
+      {
+        "message": "note 3",
+        "r": "7a"
+      },
+      {
+        "message": "note 4",
+        "r": "9f"
+      },
+      {
+        "message": "note 5",
+        "r": "c4"
+      },
+      {
+        "message": "note 6",
+        "r": "e9"
+      },
+      {
+        "message": "note 7",
+        "r": "0e"
+      },
+      {
+        "message": "note 8",
+        "r": "33"
+      },
+      {
+        "message": "note 9",
+        "r": "58"
+      },
+      {
+        "message": "note 10",
+        "r": "7d"
+      },
+      {
+        "message": "note 11",
+        "r": "a2"
+      },
+      {
+        "message": "note 12",
+        "r": "c7"
+      },
+      {
+        "message": "note 13",
+        "r": "ec"
+      },
+      {
+        "message": "note 14",
+        "r": "11"
+      },
+      {
+        "message": "note 15",
+        "r": "36"
+      },
+      {
+        "message": "note 16",
+        "r": "5b"
+      },
+      {
+        "message": "note 17",
+        "r": "80"
+      },
+      {
+        "message": "note 18",
+        "r": "a5"
+      },
+      {
+        "message": "note 19",
+        "r": "ca"
+      },
+      {
+        "message": "note 20",
+        "r": "ef"
+      },
+      {
+        "message": "note 21",
+        "r": "14"
+      },
+      {
+        "message": "note 22",
+        "r": "39"
+      },
+      {
+        "message": "note 23",
+        "r": "5e"
+      },
+      {
+        "message": "note 24",
+        "r": "83"
+      },
+      {
+        "message": "note 25",
+        "r": "a8"
+      },
+      {
+        "message": "note 26",
+        "r": "cd"
+      },
+      {
+        "message": "note 27",
+        "r": "f2"
+      },
+      {
+        "message": "note 28",
+        "r": "17"
+      },
+      {
+        "message": "note 29",
+        "r": "3c"
+      },
+      {
+        "message": "note 30",
+        "r": "61"
+      },
+      {
+        "message": "note 31",
+        "r": "86"
+      }
+    ],
+    "revealed": [
+      15,
+      12,
+      13,
+      14,
+      15,
+      15,
+      12,
+      15,
+      15,
+      14,
+      14,
+      15,
+      13,
+      16
+    ],
+    "working_r": [
+      0,
+      3,
+      12,
+      13,
+      17,
+      21,
+      22,
+      23,
+      26,
+      30,
+      35,
+      40,
+      41,
+      43,
+      52,
+      53,
+      55,
+      60,
+      63,
+      65,
+      70,
+      71,
+      76,
+      80,
+      83,
+      86,
+      123,
+      127,
+      134,
+      137,
+      141,
+      144,
+      145,
+      148,
+      154,
+      161,
+      164,
+      171,
+      174,
+      178,
+      180,
+      183,
+      184,
+      187,
+      188,
+      192,
+      201,
+      218,
+      219,
+      234,
+      239,
+      247
+    ],
+    "first_r": 0,
+    "forged_signature": "00a9d6e500293a88bd38cbe213d07ab71f8cb2258552072a01bdf1c40be527f4d02b1386094e70f4cb895095ec741dcc10317bf9b49f0c505c31ff3c93741c03737d60de19c2ebe54fa02f510d9157a400599ff13819a9b3458494d08d244f0f137a234a3ad2835f3dd43f5c537f7d364fbacb14eccfc87a47141fb7a5aea177db462805aa7bc79180004ca92b77c6427cb11d947abff453198367bdccdf3b4c27bb3c804aaa71847223c7a815292ef0ae8df3a44ef05c156a34f106fd2e1a6d2191d2fc4ec09951e99f91a9fdc87c6aeb89763a611d33a653d52d933482cc4617792b69446f0c0a796e751c1f6f810938a525f1c448bac22ea9a323fbcaf1c0313977cecb2c0b464c92db6c0faa01ff99d34651b10a1d301292a27e5f919a35ceceac7a484ef07d3ea970f06001f56e21f4f1ece0a7e260502e63985d08b4c96846ca3cda4122949027500dfca5f717952cbacb8c8696219ba3afef385c696596102a2f5ea1d1185081c66b2f4956faa17e57655b86d97ab46770d9ddce31f81a8ddef9d1c1893ac9e598e0f0108ba4710329de8e9ed532e6713ec1b38f91be8d0830230646ac9af79f3d60e895fa61b8907ef348c77321520a72ba0c4ecafb978b71138033d3966b42bdb14d73243b1d87af3b0ba474a8880ae0f9136836f559b898dba29bbc237a919158d69ef2503c1d93fad1cbe539335034c91683fec0fa08030c87cdd6b6ed58ba1041af8fde2a146a0c352e1e9fd026888f8dfe8d68c330343a7d0e94929114c3f4705b600ba9202761737259e67e29cdd62658db1d974cddd14386a0e70aa7593b56e8e7388a2caaaeaa3642ad182e36fd169455187c3d71bf14d5b11151ab3b91363c6d804d4f4b4d7b582826d8c5181f6b232c461eaefde6e3586c2c91bd4c0cddb138449e44e57f84ef1f331f554d5a2d7052fdc0dc5711508cacfd870f582c4eb046ee00a98d1063217fd826b24f758d0ad11e18a25862c357e2babfe95ee8d88ede27a83edadf704a3323d5b731a4d8e2527b51ea0872c6d35debb78f7bbf580d79759f32c57076eb3f3776fe63cc6238dd8bde8cd0483899139a6660d9d08f15a9d6ba9285cbd8adbeda66dd1c4b4095f04418b952f14c9ebe7c0b1e2c6a6776502d2a749875f78c096df0bdda8b93e9516d1aabd7db9e4cf7063452bb72aa36f547e1beabfc77e34dfb55780f18c309f9981999803261619080df4c07e27354ce0de1784a16334766690016f80d15d38a903f6e58aa463e48840a9b4d342d7f0b25b0536001b4d1ec4bef2f99b04889055f15db290f9db09fc3d397a15089896ed64a35b5109ef12cc2a43126260f4d3eb3c3d7e9aaf1e103c3c2401c04d68728b37c343d8b4373eff149fc1f96db7d1bfd54888eab2eaecc66218f1fff834ce5b0a4833ef48c1f3fb3002d805dd468cc1540e3d446475a324113b89241a00996792f72946376610741e6d79e3704d1a7b36780bcf76dec75895f35225987b476e99d9c374db6f5ac2f375f61ec5ca7f1e844c1843e7e4a813729874299fe690c1ad0e01f123fb483064c97d5f9128f1f0ff65dad0ddc68930cd618d8828174651c50fa2de259ac17f0fa32c9c08a4b196e2bbfa2be9d0ef4e2e6f6a6eca9dd48536aac318e519d1e7be832b13f4a4615092a224ccf066fd09debdb76174e8a825a933a4170d3a2f0737603d0605fbd7495a1079f595cdfa88366f6ac688119fcbd76dbe082c7e96c279991050b421c2d5354c517b1f6b93cee204246aaeb833340dc76c88aa0ea6b36fb258d3af071722a861c54795d22f2bb4ba1d49846af2a6d48dc9f822413f0a6550f0cddb1bfb9611676b210c4e9e72aadc1d6693f9fa4a4cb6e84bfda1d06be3d32865b83efb49b7e1f01fe3e7e74c15310430370fba16cd1ed107ff53273c365d224d49c73e3045f477a8a8656b41506d6fa63c65209d338b2e54862d1bdefac1472a84d6fa99890c18a2eb343a0b381f74729062be12a5547f8b1f515f0b8af887f6b622147f4e632d2df121d58676e150d957753359efbebed29e5d334978e14eeb2d271d287f51f7a0b752ced5760f428fa22cb4e63557dafc96a0367125936e2d4c13d14e17acd6b830994442437ca4df5ca2aa83107cbe1ccfde3f1ee241a30e0a5c28fcfd169813380720e5a57d8b355080edbb455b33fdc0f5741fd7d2ac5e95fba4720d5f416ea9c8d226bfb795fcd7edcfb21863d38d411874d4e93db3cc83bf581606628bce44a73feba8ad5978b8b022ca6fca1b84bcb1843c5f031265827707fd4e62caa2a392ccb36a003da6012561a6bca2db8aeedbf7970f7080e5bdc245cf2aa054c78dcb0c13c834e70d86e069bc13d12eadb2d75b83f5d977106a2ef63140b17ba1c060543a34a2ee5e0d0522b912e7bf7d0627784d0c10bf0a8ce88bae0bdb5d6414013de94246f63b19571372b31dbcdb7756b9e035e63f4f4fdfd722bfc6ac71b9a4163d9f15f47cdb7a8a0b41e787fd2ea05bef67f5fa3aabd554eae2f0afed5e9faa19dab97e6d50d87e38da0ed579abd78a0360d18fd0e06c9e456284bc36fe55974542fbaa52f5836b460d8a8885995b3f40a702d128b2a24533b0c831f94318ee493ca7882b911531d4bed56e1557df35c658ae5884a102d488a8015e25ed9e997c53165b65cf0e9d0adf16b315ab0b54e1f466105d15aa6bd16e233aa71c3135973bc86503613651b5e43c46ad616ba32d942e1e5a1abafc4cd72d5df010509801d5e76ba3b3dc95bed143b56f436eff64cb694f8fb0ba9c7c275db3b5dced0bb67181a54ebe03c3befa34f8b687cfa779ad89e05f23391ff9b34e5a3c9f45adb2a1a9428e2862504e4943d99ca7da6179b46377ac1040acc918e926f67f69ef7f5056d186ad84924faacd7dac5b3a9a8e6d601ff407b8cc5bd178714614141f350df60ad69b04b2531dcb85d015dcbd1714bc30fc8226323f4493e679aa61da734ee8281a6d7daaffb5428c1d5df6b546293fd01a85f712efe635e8a7ebbf125592982eac31ca68fbb373c269dea4fe4307fa7ce833febadee89430238e780faf80f5f98e32273e6177f8814bb7cbcce619927e618fdbbba01e67a748f5c272690d8c08fb42eff47e18fa237dfdf6de1de2ee196902bffe12a5d"
+  },
+  "few": {
+    "signed": [
+      {
+        "message": "note 0",
+        "r": "0b"
+      },
+      {
+        "message": "note 1",
+        "r": "30"
+      },
+      {
+        "message": "note 2",
+        "r": "55"
+      },
+      {
+        "message": "note 3",
+        "r": "7a"
+      }
+    ],
+    "revealed": [
+      3,
+      4,
+      4,
+      4,
+      3,
+      4,
+      4,
+      4,
+      4,
+      3,
+      4,
+      4,
+      4,
+      4
+    ],
+    "working_r": []
+  }
+}

@@ -20,7 +20,7 @@ import { expect, test, type Page } from '@playwright/test';
  * match `class="hidden"` and vice versa, and this page uses both.
  *
  * And asserted with each tab open, because `.tab-panel { display: none }` hides
- * eight of the nine subtrees at first paint: an element inside a closed panel
+ * nine of the ten subtrees (the Challenge panel included) at first paint: an element inside a closed panel
  * measures 0x0 and reads as clean no matter what its own rules say, so a
  * first-paint-only sweep would look straight past a defect living in any panel
  * but the first. That is precisely how bike-vault's real defect stayed hidden.
@@ -58,9 +58,11 @@ async function painted(page: Page) {
 test('nothing marked hidden is painted, in any tab', async ({ page }) => {
   await page.goto('.');
 
-  for (const tab of TABS) {
-    await page.locator(`#tab-btn-${tab}`).click();
-    await expect(page.locator(`#tab-${tab}`)).toBeVisible();
+  // The Challenge tab and its panel have their own ids (tab-challenge, panel-challenge).
+  const opened = [...TABS.map((tab) => [`#tab-btn-${tab}`, `#tab-${tab}`, tab]), ['#tab-challenge', '#panel-challenge', 'challenge']];
+  for (const [button, panel, tab] of opened) {
+    await page.locator(button).click();
+    await expect(page.locator(panel)).toBeVisible();
 
     // Non-vacuity: an empty hidden set would make the assertion below pass
     // having checked nothing at all.
