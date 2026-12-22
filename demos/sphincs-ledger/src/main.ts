@@ -366,6 +366,8 @@ const leafSelect = document.getElementById('leaf-select') as HTMLSelectElement;
 const btnVerifyLeaf = document.getElementById('btn-verify-leaf') as HTMLButtonElement;
 const treeContainer = document.getElementById('tree-container')!;
 const treeVerifyOutput = document.getElementById('tree-verify-output')!;
+const treeProofDetails = document.querySelector<HTMLDetailsElement>('#tree-proof-details')!;
+const treeProofHashes = document.getElementById('tree-proof-hashes')!;
 const treeCaption = document.getElementById('tree-caption')!;
 
 let treeLeaves: Uint8Array[] = [];
@@ -387,6 +389,9 @@ function clearLeafResult(): void {
   treeCaption.replaceChildren();
   treeVerifyOutput.classList.add('hidden');
   treeVerifyOutput.replaceChildren();
+  treeProofDetails.open = false;
+  treeProofDetails.hidden = true;
+  treeProofHashes.replaceChildren();
 }
 
 function clearTree(): void {
@@ -473,6 +478,20 @@ btnVerifyLeaf.addEventListener('click', async () => {
 
     treeVerifyOutput.innerHTML = html;
     treeVerifyOutput.classList.remove('hidden');
+
+    let nodeIndex = leafIdx;
+    const siblings = authPath.map((hash, level) => {
+      const side = nodeIndex % 2 === 0 ? 'right' : 'left';
+      nodeIndex = Math.floor(nodeIndex / 2);
+      return `Level ${level} sibling on ${side}: ${hash}`;
+    });
+    treeProofHashes.textContent = [
+      `Leaf hash: ${leafHash}`,
+      ...siblings,
+      `Computed root: ${intermediates.at(-1)}`,
+      `Expected root: ${root.hash}`,
+    ].join('\n');
+    treeProofDetails.hidden = false;
   } catch {
     treeCaption.textContent = 'Could not finish the path check. Try again.';
   } finally {

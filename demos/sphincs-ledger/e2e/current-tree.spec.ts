@@ -33,8 +33,28 @@ test('the Merkle proof follows the selected leaf and current tree size', async (
   await verify.click();
   await expect(output).toContainText('Leaf 1 verification');
   await expect(output).toContainText(expected.slice(0, 32));
+  const details = page.locator('#tree-proof-details');
+  const proof = details.locator('pre');
+  await details.getByText('Inspect complete proof hashes', { exact: true }).press('Enter');
+  await expect(proof).toBeVisible();
+  const report = await proof.innerText();
+  const start = report.match(/Leaf hash: ([0-9a-f]{64})/)?.[1];
+  const siblings = [...report.matchAll(/Level \d+ sibling on (left|right): ([0-9a-f]{64})/g)];
+  expect(start).toBe(hashes[1]);
+  expect(siblings.map(([, side]) => side)).toEqual(['left', 'right']);
+  const recomputed = siblings.reduce((hash, [, side, other]) =>
+    side === 'left' ? pair(other, hash) : pair(hash, other), start!);
+  expect(recomputed).toBe(expected);
+  expect(report).toContain(`Computed root: ${recomputed}`);
+  expect(report).toContain(`Expected root: ${expected}`);
+  const openedAxe = await new AxeBuilder({ page }).include('#tree-proof-details')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(openedAxe.violations).toEqual([]);
+
 
   await size.selectOption('8');
+  await expect(details).toBeHidden();
+  await expect(proof).toBeEmpty();
   await expect.soft(tree.locator('svg')).toHaveCount(0, { timeout: 750 });
   await expect.soft(verify).toBeDisabled({ timeout: 750 });
   await page.locator('#btn-build-tree').click();

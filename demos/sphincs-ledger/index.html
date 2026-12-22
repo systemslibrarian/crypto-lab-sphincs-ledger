@@ -284,6 +284,11 @@
               <button id="btn-verify-leaf" class="btn-secondary" disabled aria-label="Verify Leaf: check the selected leaf's authentication path">Verify Leaf</button>
             </div>
             <div id="tree-verify-output" class="output hidden" role="status" aria-live="polite" aria-label="Leaf verification result"></div>
+            <details id="tree-proof-details" hidden>
+              <summary>Inspect complete proof hashes</summary>
+              <p class="muted">Start with the leaf hash. At each level, decode both hex hashes to bytes and hash the left bytes followed by the right bytes with SHA-256. Compare the final hash with the root of this classroom tree.</p>
+              <pre id="tree-proof-hashes" class="output"></pre>
+            </details>
           </div>
         </section>
 
