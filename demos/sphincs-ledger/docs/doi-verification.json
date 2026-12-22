@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T13:04:30.925496+00:00",
+  "checkedUtc": "2026-12-22T02:48:08.005726+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -57,6 +57,64 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/202/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.202",
       "note": null
+    },
+    {
+      "doi": "10.1007/3-540-48184-2_32",
+      "crossrefDoi": "10.1007/3-540-48184-2_32",
+      "title": "A Digital Signature Based on a Conventional Encryption Function",
+      "authors": [
+        "Ralph C. Merkle"
+      ],
+      "editors": [],
+      "year": 1988,
+      "publisher": "Springer Berlin Heidelberg",
+      "citation": "Ralph C. Merkle. A Digital Signature Based on a Conventional Encryption Function. Advances in Cryptology — CRYPTO ’87, LNCS 293, pp. 369–378, 1988.",
+      "officialSource": "https://link.springer.com/chapter/10.1007/3-540-48184-2_32",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-48184-2_32",
+      "catalogId": "CL10143",
+      "checkedUtc": "2026-12-22T02:48:08.005696+00:00",
+      "editionNote": "CRYPTO 1987 proceedings published in 1988; the event and publication years are distinct.",
+      "catalogRowAtCheck": 28415,
+      "catalogIdentityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only."
     }
-  ]
+  ],
+  "catalogSelection": {
+    "checkedUtc": "2026-12-22T02:48:08.005723+00:00",
+    "method": "Direct fit to the existing construction and secure implementation, preferring original publications and normative standards; venue and catalog review status considered. Bibliographic selection does not confer scientific review credit.",
+    "records": [
+      {
+        "doi": "10.6028/NIST.FIPS.205",
+        "catalogId": "CL11486",
+        "catalogRowAtCheck": 35052,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only.",
+        "selectionReason": "The defining standard for the stateless hash-based signature scheme."
+      },
+      {
+        "doi": "10.6028/NIST.FIPS.180-4",
+        "catalogId": "CL18621",
+        "catalogRowAtCheck": 43654,
+        "catalogReviewStatusAtCheck": "Reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only.",
+        "selectionReason": "The hash standard for the SHA-256 Merkle and WOTS teaching exhibits."
+      },
+      {
+        "doi": "10.6028/NIST.FIPS.202",
+        "catalogId": "CL11472",
+        "catalogRowAtCheck": 35038,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only.",
+        "selectionReason": "The hash and extendable-output-function standard used by the SHAKE-based SLH-DSA parameter sets."
+      },
+      {
+        "doi": "10.1007/3-540-48184-2_32",
+        "catalogId": "CL10143",
+        "catalogRowAtCheck": 28415,
+        "catalogReviewStatusAtCheck": "Not reviewed",
+        "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only.",
+        "selectionReason": "Merkle’s original hash-tree signature construction supplies the historical foundation for authenticating leaves with compact tree paths. The lab’s WOTS and Merkle visualizations are teaching components; FIPS 205 defines the distinct production SLH-DSA signing path."
+      }
+    ]
+  },
+  "enrichmentScope": "Minimum-four current catalog work selections for secure key management, certificate verification and hash-based signatures. Normative standards selected for actual implementation components; historical construction readings identify their own layer. No new scientific acceptance credit."
 }
