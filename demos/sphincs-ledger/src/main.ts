@@ -1270,10 +1270,11 @@ function renderLedger() {
     const authorLabel = entry.author === ''
       ? '<span class="entry-empty">(no author given)</span>'
       : escapeHtml(entry.author);
-    const messageBytes = new TextEncoder().encode(entry.message).length;
+    const messageBytes = new TextEncoder().encode(entry.message);
+    const messageLength = messageBytes.length;
     const messageLabel = entry.message === ''
-      ? `<span class="entry-empty">(no message — this signature covers ${messageBytes} bytes)</span>`
-      : escapeHtml(entry.message);
+      ? '<span class="entry-empty">(no message — this signature covers 0 bytes)</span>'
+      : '';
     div.innerHTML = `
       <div class="entry-header">
         <span class="entry-author">#${escapeHtml(String(entry.id))} — ${authorLabel} (unsigned label)</span>
@@ -1282,9 +1283,24 @@ function renderLedger() {
       <div class="entry-message">${messageLabel}</div>
       <div class="entry-meta">
         ${escapeHtml(entry.timestamp)} (unsigned time) · ${escapeHtml(entry.paramSet)} · sig: ${entry.signature.length.toLocaleString()} B · ${bytesToHex(entry.signature).substring(0, 24)}…
-        <br>Signature scope: ${messageBytes} UTF-8 ${messageBytes === 1 ? 'byte' : 'bytes'} under this entry's supplied public key; no trusted author binding.
+        <br>Signature scope: ${messageLength} UTF-8 ${messageLength === 1 ? 'byte' : 'bytes'} under this entry's supplied public key; no trusted author binding.
       </div>
     `;
+    if (entry.message !== '') {
+      // HTML parsing drops U+0000. Insert the signed string as a text node.
+      const message = div.querySelector('.entry-message')!;
+      message.textContent = entry.message;
+      if (entry.message.includes('\0')) {
+        const details = document.createElement('details');
+        details.className = 'entry-message-bytes';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Inspect signed UTF-8 bytes (contains an invisible zero byte)';
+        const code = document.createElement('code');
+        code.textContent = bytesToHex(messageBytes);
+        details.append(summary, code);
+        message.after(details);
+      }
+    }
     ledgerEntryRows.appendChild(div);
   }
 }

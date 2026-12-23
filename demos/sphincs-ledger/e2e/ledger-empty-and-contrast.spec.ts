@@ -279,3 +279,21 @@ test('ordinary Ledger verification announces completion and clears old evidence'
   await expect(entry).toHaveCount(0);
   await expect(verify).toBeDisabled();
 });
+
+test('a zero byte survives ledger readback and appears in the signed UTF-8 evidence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await page.getByRole('tab', { name: 'Ledger', exact: true }).click();
+  const message = 'A\0B  café\n📚';
+  await addEntry(page, 'Dana', message);
+  const entry = page.locator('#ledger-entries .ledger-entry').last();
+  await expect(entry.locator('.badge')).toHaveText('VALID MESSAGE SIGNATURE');
+  expect(await entry.locator('.entry-message').textContent()).toBe(message);
+  await expect(entry.locator('.entry-meta')).toContainText('Signature scope: 15 UTF-8 bytes');
+  await entry.locator('.entry-message-bytes summary').press('Enter');
+  await expect(entry.locator('.entry-message-bytes code')).toHaveText('4100422020636166c3a90af09f939a');
+
+  const scan = await new AxeBuilder({ page }).include('#tab-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

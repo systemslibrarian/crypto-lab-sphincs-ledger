@@ -501,6 +501,10 @@ tr:hover td { background: rgba(99, 102, 241, 0.05); }
   overflow-wrap: anywhere;
 }
 
+.ledger-entry .entry-message-bytes code {
+  overflow-wrap: anywhere;
+}
+
 .ledger-entry .entry-meta {
   color: var(--text-muted);
   font-size: 0.78rem;
