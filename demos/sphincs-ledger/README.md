@@ -147,6 +147,9 @@ WCAG 2.0/2.1 A + AA violations in both themes.
 
 ## Build & Verify
 
+The downloadable [Python kit](python/README.md) runs files with your local account’s permissions.
+Run only your own or trusted Python files.
+
 Run these in `demos/sphincs-ledger`. The Pages workflow runs `npm test`, `npm run build` and `npm run test:a11y`.
 
 | Command | What it checks | Count |
