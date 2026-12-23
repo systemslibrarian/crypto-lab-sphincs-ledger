@@ -248,11 +248,29 @@ the `s` sets use **fewer tall** ones:
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **SLH-DSA standard.** National Institute of Standards and Technology (US). Stateless Hash-Based Digital Signature Standard. FIPS 205, NIST, 2024. [doi:10.6028/NIST.FIPS.205](https://doi.org/10.6028/NIST.FIPS.205). The defining standard for the stateless hash-based signature scheme.
+- **Original SPHINCS+ paper.** Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld, Peter Schwabe. The SPHINCS+ Signature Framework. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security (CCS ’19), pp. 2129–2146, ACM, 2019. [doi:10.1145/3319535.3363229](https://doi.org/10.1145/3319535.3363229). Introduces SPHINCS+, on which FIPS 205 bases SLH-DSA, with its new few-time scheme FORS and a security reduction through tweakable hash functions from which its parameters are derived: the source of the FORS tab and of the few-time key that the Challenge forges from.
 - **SHA-2 functions.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The hash standard for the SHA-256 Merkle and WOTS teaching exhibits.
 - **SHA-3 and SHAKE functions.** National Institute of Standards and Technology (US). SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions. FIPS 202, National Institute of Standards and Technology (U.S.), 2015. [doi:10.6028/NIST.FIPS.202](https://doi.org/10.6028/NIST.FIPS.202). The hash and extendable-output-function standard used by the SHAKE-based SLH-DSA parameter sets.
 - **Merkle hash-tree foundation.** Ralph C. Merkle. A Digital Signature Based on a Conventional Encryption Function. Advances in Cryptology — CRYPTO ’87, LNCS 293, pp. 369–378, 1988. [doi:10.1007/3-540-48184-2_32](https://doi.org/10.1007/3-540-48184-2_32). Merkle’s original hash-tree signature construction supplies the historical foundation for authenticating leaves with compact tree paths. The lab’s WOTS and Merkle visualizations are teaching components; FIPS 205 defines the distinct production SLH-DSA signing path.
+- **Security after one-time key reuse.** Leon Groot Bruinderink, Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, pp. 299–322, Springer, 2017. [doi:10.1007/978-3-319-72565-9_15](https://doi.org/10.1007/978-3-319-72565-9_15). Studies how much security a one-time signature keeps when one key signs two messages: the reuse that the WOTS+ Chains tab turns into a forgery once two signatures share one key.
+- **Forgery attack on category five SPHINCS+ with SHA-256.** Ray Perlner, John Kelsey, David Cooper. Breaking Category Five SPHINCS+ with SHA-256. Post-Quantum Cryptography – PQCrypto 2022, pp. 501–522, Springer, 2022. [doi:10.1007/978-3-031-17234-2_23](https://doi.org/10.1007/978-3-031-17234-2_23). A forgery attack on the category five SPHINCS+ parameter sets instantiated with SHA-256; compare the hero’s note that this lab’s SHA2-256s/f sets use SHA-512 for their internal tree-node hashes.
+- **Fault attack on SPHINCS+ signing.** Aymeric Genêt. On Protecting SPHINCS+ Against Fault Attacks. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(2), pp. 80–114, 2023. [doi:10.46586/tches.v2023.i2.80-114](https://doi.org/10.46586/tches.v2023.i2.80-114). Adapts to SPHINCS+ the fault attack in which one fault while the signer builds a non-top subtree leads to a universal forgery, shows that a single random bit flip during signing can sharply lower its security without the verifier noticing, and recommends redundancy checks: an implementation attack on the subtrees that the Hypertree tab draws.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [LMS Ledger](https://systemslibrarian.github.io/crypto-lab-lms-ledger/)
+- [LMS/XMSS](https://systemslibrarian.github.io/crypto-lab-lms-xmss/)
+- [Merkle Vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [Falcon Seal](https://systemslibrarian.github.io/crypto-lab-falcon-seal/)
+
+<!-- END GENERATED RELATED DEMOS -->

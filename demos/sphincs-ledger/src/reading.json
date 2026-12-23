@@ -8,6 +8,14 @@
     "note": "The defining standard for the stateless hash-based signature scheme."
   },
   {
+    "label": "Original SPHINCS+ paper",
+    "citation": "Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld, Peter Schwabe. The SPHINCS+ Signature Framework. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security (CCS ’19), pp. 2129–2146, ACM, 2019.",
+    "doi": "10.1145/3319535.3363229",
+    "catalogId": "CL254",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces SPHINCS+, on which FIPS 205 bases SLH-DSA, with its new few-time scheme FORS and a security reduction through tweakable hash functions from which its parameters are derived: the source of the FORS tab and of the few-time key that the Challenge forges from."
+  },
+  {
     "label": "SHA-2 functions",
     "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
     "doi": "10.6028/NIST.FIPS.180-4",
@@ -30,5 +38,29 @@
     "catalogId": "CL10143",
     "checkedUtc": "2026-12-22",
     "note": "Merkle’s original hash-tree signature construction supplies the historical foundation for authenticating leaves with compact tree paths. The lab’s WOTS and Merkle visualizations are teaching components; FIPS 205 defines the distinct production SLH-DSA signing path."
+  },
+  {
+    "label": "Security after one-time key reuse",
+    "citation": "Leon Groot Bruinderink, Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, pp. 299–322, Springer, 2017.",
+    "doi": "10.1007/978-3-319-72565-9_15",
+    "catalogId": "CL3466",
+    "checkedUtc": "2026-12-23",
+    "note": "Studies how much security a one-time signature keeps when one key signs two messages: the reuse that the WOTS+ Chains tab turns into a forgery once two signatures share one key."
+  },
+  {
+    "label": "Forgery attack on category five SPHINCS+ with SHA-256",
+    "citation": "Ray Perlner, John Kelsey, David Cooper. Breaking Category Five SPHINCS+ with SHA-256. Post-Quantum Cryptography – PQCrypto 2022, pp. 501–522, Springer, 2022.",
+    "doi": "10.1007/978-3-031-17234-2_23",
+    "catalogId": "CL3409",
+    "checkedUtc": "2026-12-23",
+    "note": "A forgery attack on the category five SPHINCS+ parameter sets instantiated with SHA-256; compare the hero’s note that this lab’s SHA2-256s/f sets use SHA-512 for their internal tree-node hashes."
+  },
+  {
+    "label": "Fault attack on SPHINCS+ signing",
+    "citation": "Aymeric Genêt. On Protecting SPHINCS+ Against Fault Attacks. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(2), pp. 80–114, 2023.",
+    "doi": "10.46586/tches.v2023.i2.80-114",
+    "catalogId": "CL1181",
+    "checkedUtc": "2026-12-23",
+    "note": "Adapts to SPHINCS+ the fault attack in which one fault while the signer builds a non-top subtree leads to a universal forgery, shows that a single random bit flip during signing can sharply lower its security without the verifier noticing, and recommends redundancy checks: an implementation attack on the subtrees that the Hypertree tab draws."
   }
 ]

@@ -28,5 +28,19 @@
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1"
-  }
+  },
+  "readingTargets": [
+    {
+      "file": "README.md",
+      "format": "markdown"
+    },
+    {
+      "file": "../../README.md",
+      "format": "markdown"
+    },
+    {
+      "file": "index.html",
+      "format": "html"
+    }
+  ]
 }

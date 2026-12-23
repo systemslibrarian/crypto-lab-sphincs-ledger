@@ -76,6 +76,82 @@
       "editionNote": "CRYPTO 1987 proceedings published in 1988; the event and publication years are distinct.",
       "catalogRowAtCheck": 28415,
       "catalogIdentityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only."
+    },
+    {
+      "doi": "10.1145/3319535.3363229",
+      "title": "The SPHINCS+ Signature Framework",
+      "authors": [
+        "Daniel J. Bernstein",
+        "Andreas Hülsing",
+        "Stefan Kölbl",
+        "Ruben Niederhagen",
+        "Joost Rijneveld",
+        "Peter Schwabe"
+      ],
+      "year": 2019,
+      "venue": "Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security (CCS ’19)",
+      "pages": "2129-2146",
+      "publisher": "Association for Computing Machinery",
+      "citation": "Daniel J. Bernstein, Andreas Hülsing, Stefan Kölbl, Ruben Niederhagen, Joost Rijneveld, Peter Schwabe. The SPHINCS+ Signature Framework. Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security (CCS ’19), pp. 2129–2146, ACM, 2019.",
+      "catalogId": "CL254",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3319535.3363229",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+      "abstractCheck": "OpenAlex abstract read: SPHINCS+ is a stateless hash-based signature framework; its contributions include the few-time signature scheme FORS and tweakable hash functions, with a security reduction from which parameters are derived. The FIPS 205 abstract states that SLH-DSA is based on SPHINCS+."
+    },
+    {
+      "doi": "10.1007/978-3-319-72565-9_15",
+      "title": "“Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks",
+      "authors": [
+        "Leon Groot Bruinderink",
+        "Andreas Hülsing"
+      ],
+      "year": 2017,
+      "venue": "Selected Areas in Cryptography – SAC 2017",
+      "pages": "299-322",
+      "publisher": "Springer",
+      "citation": "Leon Groot Bruinderink, Andreas Hülsing. “Oops, I Did It Again” – Security of One-Time Signatures Under Two-Message Attacks. Selected Areas in Cryptography – SAC 2017, pp. 299–322, Springer, 2017.",
+      "catalogId": "CL3466",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-72565-9_15",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+      "abstractCheck": "OpenAlex has no abstract; the note stays with the title and the OpenAlex keywords (one-time signatures, hash-based signatures, key reuse)."
+    },
+    {
+      "doi": "10.1007/978-3-031-17234-2_23",
+      "title": "Breaking Category Five SPHINCS+ with SHA-256",
+      "authors": [
+        "Ray Perlner",
+        "John Kelsey",
+        "David Cooper"
+      ],
+      "year": 2022,
+      "venue": "Post-Quantum Cryptography – PQCrypto 2022",
+      "pages": "501-522",
+      "publisher": "Springer",
+      "citation": "Ray Perlner, John Kelsey, David Cooper. Breaking Category Five SPHINCS+ with SHA-256. Post-Quantum Cryptography – PQCrypto 2022, pp. 501–522, Springer, 2022.",
+      "catalogId": "CL3409",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-17234-2_23",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+      "abstractCheck": "OpenAlex has no abstract; the note stays with the title and the OpenAlex keywords (SPHINCS+, SHA-256, forgery attack, one-time key, hypertrees). OpenAlex lists the first author as Ray A. Perlner."
+    },
+    {
+      "doi": "10.46586/tches.v2023.i2.80-114",
+      "title": "On Protecting SPHINCS+ Against Fault Attacks",
+      "authors": [
+        "Aymeric Genêt"
+      ],
+      "year": 2023,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(2)",
+      "pages": "80-114",
+      "publisher": "International Association for Cryptologic Research",
+      "citation": "Aymeric Genêt. On Protecting SPHINCS+ Against Fault Attacks. IACR Transactions on Cryptographic Hardware and Embedded Systems, 2023(2), pp. 80–114, 2023.",
+      "catalogId": "CL1181",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tches.v2023.i2.80-114",
+      "checkedUtc": "2026-12-23",
+      "catalogIdentityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+      "abstractCheck": "OpenAlex abstract read: a fault while the signing device constructs a non-top subtree gave a universal forgery on SPHINCS; the paper adapts the attack to SPHINCS+ with randomized signing, shows that one random bit flip anywhere in signing significantly lowers its guarantees and goes undetected by verification, and recommends redundancy checks."
     }
   ],
   "catalogSelection": {
@@ -113,6 +189,30 @@
         "catalogReviewStatusAtCheck": "Not reviewed",
         "identityStatus": "Exact DOI and title matched to the current Master Catalog on 2026-12-22. Bibliographic identity only.",
         "selectionReason": "Merkle’s original hash-tree signature construction supplies the historical foundation for authenticating leaves with compact tree paths. The lab’s WOTS and Merkle visualizations are teaching components; FIPS 205 defines the distinct production SLH-DSA signing path."
+      },
+      {
+        "doi": "10.1145/3319535.3363229",
+        "catalogId": "CL254",
+        "identityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Introduces SPHINCS+, on which FIPS 205 bases SLH-DSA, with its new few-time scheme FORS and a security reduction through tweakable hash functions from which its parameters are derived: the source of the FORS tab and of the few-time key that the Challenge forges from."
+      },
+      {
+        "doi": "10.1007/978-3-319-72565-9_15",
+        "catalogId": "CL3466",
+        "identityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Studies how much security a one-time signature keeps when one key signs two messages: the reuse that the WOTS+ Chains tab turns into a forgery once two signatures share one key."
+      },
+      {
+        "doi": "10.1007/978-3-031-17234-2_23",
+        "catalogId": "CL3409",
+        "identityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "A forgery attack on the category five SPHINCS+ parameter sets instantiated with SHA-256; compare the hero’s note that this lab’s SHA2-256s/f sets use SHA-512 for their internal tree-node hashes."
+      },
+      {
+        "doi": "10.46586/tches.v2023.i2.80-114",
+        "catalogId": "CL1181",
+        "identityStatus": "Exact DOI and title matched against the Master Catalog and OpenAlex on 2026-12-23.",
+        "selectionReason": "Adapts to SPHINCS+ the fault attack in which one fault while the signer builds a non-top subtree leads to a universal forgery, shows that a single random bit flip during signing can sharply lower its security without the verifier noticing, and recommends redundancy checks: an implementation attack on the subtrees that the Hypertree tab draws."
       }
     ]
   },
