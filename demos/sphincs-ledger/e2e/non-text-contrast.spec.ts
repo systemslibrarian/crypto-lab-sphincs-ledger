@@ -83,11 +83,28 @@ test('every interactive control boundary clears 3:1 against what sits behind it'
         const cs = getComputedStyle(el);
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height || cs.visibility === 'hidden' || el.closest('[hidden]')) return;
-        // Tabs are styled as an underline strip, not a bounded control; the
-        // active tab is identified by its 2px bottom border and its label.
-        if (el.classList.contains('tab')) return;
-
         const behind = behindOf(el.parentElement ?? document.body);
+
+        // The tabs are the cells of the exhibit strip. A cell has no border on
+        // its top edge: it is bounded by a 1px inset line (box-shadow) in
+        // --strip-line, which must reach 3:1 against the cell's own fill and
+        // against the page around the strip. A missing line counts as 0:1.
+        if (el.classList.contains('exhibit-strip-item')) {
+          const lineColour = /rgba?\([^)]*\)/.exec(cs.boxShadow)?.[0];
+          const line = lineColour ? rgba(lineColour) : null;
+          const cell = rgba(cs.backgroundColor);
+          const label = `button#${el.id}.exhibit-strip-item`;
+          for (const [kind, against] of [['strip line on cell', cell], ['strip line on page', behind]] as const) {
+            out.push({
+              label,
+              kind,
+              color: line ? hex(line) : 'none',
+              behind: hex(against),
+              ratio: line && line[3] > 0.5 ? Number(ratio(line, against).toFixed(2)) : 0,
+            });
+          }
+          return;
+        }
         const hasBorder = cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0;
         const fill = rgba(cs.backgroundColor);
         let kind: string;

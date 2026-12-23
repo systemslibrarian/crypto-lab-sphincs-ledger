@@ -11,12 +11,12 @@ Part of the [crypto-compare](https://github.com/systemslibrarian/crypto-compare)
 A **guided learning path** sits above the tabs and names the load-bearing narrative for a
 newcomer: **1. One key, one signature (WOTS+) → 2. Reuse breaks it → 3. FORS leaf coverage
 → 4. Stack into a hypertree → 5. That's SLH-DSA.** Each step jumps to the tab that teaches it,
-so the reference tabs (Ledger, Security Basis, Comparison — grouped under a *Reference* divider)
-read as context rather than part of the core story. A collapsible **plain-English glossary**
+so the reference tabs (07 Ledger, 08 Security Basis, 09 Comparison, after the six lesson tabs in the numbered
+exhibit strip) read as context rather than part of the core story. A collapsible **plain-English glossary**
 introduces the load-bearing jargon (WOTS+, FORS, XMSS, hypertree, authentication path, nibble,
 `base_2b`) before the FIPS references, and heavy terms carry a dotted-underline tooltip on first use.
 
-The last tab, **Challenge** (under a *Practice* divider), turns the FORS leaf coverage lesson into an attack that you
+The last tab, **10 Challenge**, turns the FORS leaf coverage lesson into an attack that you
 write yourself in Python: collect signatures under one toy FORS key, then forge a signature on the one message the
 signer refused to sign, and compare how often that works with the chance you calculate.
 

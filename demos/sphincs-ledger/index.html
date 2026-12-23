@@ -189,19 +189,17 @@
         </dl>
       </details>
 
-      <nav class="tabs" role="tablist" aria-label="Demo sections">
-        <button class="tab active" data-tab="sign" role="tab" id="tab-btn-sign" aria-selected="true" aria-controls="tab-sign">Sign &amp; Verify</button>
-        <button class="tab" data-tab="tree" role="tab" id="tab-btn-tree" aria-selected="false" aria-controls="tab-tree">Hash Tree</button>
-        <button class="tab" data-tab="wots" role="tab" id="tab-btn-wots" aria-selected="false" aria-controls="tab-wots">WOTS+ Chains</button>
-        <button class="tab" data-tab="fors" role="tab" id="tab-btn-fors" aria-selected="false" aria-controls="tab-fors">FORS</button>
-        <button class="tab" data-tab="hypertree" role="tab" id="tab-btn-hypertree" aria-selected="false" aria-controls="tab-hypertree">Hypertree</button>
-        <button class="tab" data-tab="collision" role="tab" id="tab-btn-collision" aria-selected="false" aria-controls="tab-collision">Collision Tolerance</button>
-        <span class="tab-group-label" aria-hidden="true">Reference</span>
-        <button class="tab tab-ref" data-tab="ledger" role="tab" id="tab-btn-ledger" aria-selected="false" aria-controls="tab-ledger">Ledger</button>
-        <button class="tab tab-ref" data-tab="security" role="tab" id="tab-btn-security" aria-selected="false" aria-controls="tab-security">Security Basis</button>
-        <button class="tab tab-ref" data-tab="compare" role="tab" id="tab-btn-compare" aria-selected="false" aria-controls="tab-compare">vs RSA / Dilithium</button>
-        <span class="tab-group-label" aria-hidden="true">Practice</span>
-        <button class="tab" data-tab="challenge" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge">Challenge</button>
+      <nav class="tabs exhibit-strip" role="tablist" aria-label="Demo sections">
+        <button class="tab active exhibit-strip-item" data-tab="sign" role="tab" id="tab-btn-sign" aria-selected="true" aria-controls="tab-sign"><span class="exhibit-strip-num" aria-hidden="true">01</span> Sign &amp; Verify</button>
+        <button class="tab exhibit-strip-item" data-tab="tree" role="tab" id="tab-btn-tree" aria-selected="false" aria-controls="tab-tree"><span class="exhibit-strip-num" aria-hidden="true">02</span> Hash Tree</button>
+        <button class="tab exhibit-strip-item" data-tab="wots" role="tab" id="tab-btn-wots" aria-selected="false" aria-controls="tab-wots"><span class="exhibit-strip-num" aria-hidden="true">03</span> WOTS+ Chains</button>
+        <button class="tab exhibit-strip-item" data-tab="fors" role="tab" id="tab-btn-fors" aria-selected="false" aria-controls="tab-fors"><span class="exhibit-strip-num" aria-hidden="true">04</span> FORS</button>
+        <button class="tab exhibit-strip-item" data-tab="hypertree" role="tab" id="tab-btn-hypertree" aria-selected="false" aria-controls="tab-hypertree"><span class="exhibit-strip-num" aria-hidden="true">05</span> Hypertree</button>
+        <button class="tab exhibit-strip-item" data-tab="collision" role="tab" id="tab-btn-collision" aria-selected="false" aria-controls="tab-collision"><span class="exhibit-strip-num" aria-hidden="true">06</span> Collision Tolerance</button>
+        <button class="tab tab-ref exhibit-strip-item" data-tab="ledger" role="tab" id="tab-btn-ledger" aria-selected="false" aria-controls="tab-ledger"><span class="exhibit-strip-num" aria-hidden="true">07</span> Ledger</button>
+        <button class="tab tab-ref exhibit-strip-item" data-tab="security" role="tab" id="tab-btn-security" aria-selected="false" aria-controls="tab-security"><span class="exhibit-strip-num" aria-hidden="true">08</span> Security Basis</button>
+        <button class="tab tab-ref exhibit-strip-item" data-tab="compare" role="tab" id="tab-btn-compare" aria-selected="false" aria-controls="tab-compare"><span class="exhibit-strip-num" aria-hidden="true">09</span> vs RSA / Dilithium</button>
+        <button class="tab exhibit-strip-item" data-tab="challenge" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge"><span class="exhibit-strip-num" aria-hidden="true">10</span> Challenge</button>
       </nav>
 
       <main id="main-content">
@@ -569,8 +567,7 @@
         </section>
       </main>
 
-    </div>
-    <!-- BEGIN GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
@@ -603,16 +600,10 @@
 
 <!-- END GENERATED RELATED DEMOS -->
 
-<footer role="contentinfo" style="text-align:center; padding: 1.5rem; font-size: 0.85rem; margin-top: 2rem;">
-      <div style="margin-bottom: 0.5rem;">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-lms-ledger/">lms-ledger</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-lms-xmss/">lms-xmss</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">dilithium-seal</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-falcon-seal/">falcon-seal</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">merkle-vault</a>
-      </div>
-      Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31
-    </footer>
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

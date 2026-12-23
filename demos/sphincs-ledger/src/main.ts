@@ -123,7 +123,12 @@ function activateTab(btn: HTMLButtonElement, focus = true) {
   }
 }
 
-allTabs.forEach((btn) => btn.addEventListener('click', () => activateTab(btn)));
+// The exhibit strip stands above the panels, so a click (or Enter or Space) on a tab also brings
+// the chosen panel's top just under the sticky top bar (.tab-panel scroll-margin-top).
+allTabs.forEach((btn) => btn.addEventListener('click', () => {
+  activateTab(btn);
+  document.getElementById(btn.getAttribute('aria-controls') ?? '')?.scrollIntoView({ block: 'start' });
+}));
 
 // Jump to a tab by its data-tab name (used by the guided learn-path steps and the
 // "See the X tab" links inside the Peek-inside pipeline).
