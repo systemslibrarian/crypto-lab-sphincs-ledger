@@ -123,11 +123,13 @@ function activateTab(btn: HTMLButtonElement, focus = true) {
   }
 }
 
-// The exhibit strip stands above the panels, so a click (or Enter or Space) on a tab also brings
-// the chosen panel's top just under the sticky top bar (.tab-panel scroll-margin-top).
-allTabs.forEach((btn) => btn.addEventListener('click', () => {
+// Pointer activation scrolls to the panel. Keyboard activation keeps the
+// focused tab visible so Tab can move into the selected panel.
+allTabs.forEach((btn) => btn.addEventListener('click', (event) => {
   activateTab(btn);
-  document.getElementById(btn.getAttribute('aria-controls') ?? '')?.scrollIntoView({ block: 'start' });
+  if (event.detail > 0) {
+    document.getElementById(btn.getAttribute('aria-controls') ?? '')?.scrollIntoView({ block: 'start' });
+  }
 }));
 
 // Jump to a tab by its data-tab name (used by the guided learn-path steps and the
