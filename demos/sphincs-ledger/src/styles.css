@@ -86,23 +86,6 @@
 [hidden] { display: none !important; }
 .hidden { display: none !important; }
 
-/* ─── Skip link (ADA) ─── */
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 16px;
-  background: var(--primary);
-  color: #fff;
-  padding: 8px 16px;
-  border-radius: var(--radius);
-  z-index: 1000;
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-.skip-link:focus {
-  top: 8px;
-}
-
 /* ─── Screen reader only (ADA) ─── */
 .sr-only {
   position: absolute;
