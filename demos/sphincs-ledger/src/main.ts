@@ -1233,6 +1233,7 @@ const btnLedgerClear = document.getElementById('btn-ledger-clear') as HTMLButton
 const ledgerSpinner = document.getElementById('ledger-spinner')!;
 const ledgerEntries = document.getElementById('ledger-entries')!;
 const ledgerResult = document.getElementById('ledger-result')!;
+const ledgerStorageStatus = document.getElementById('ledger-storage-status')!;
 const ledgerEntryRows = document.getElementById('ledger-entry-rows')!;
 const ledgerTamperExpl = document.getElementById('ledger-tamper-explanation')!;
 const btnLedgerMetadata = document.getElementById('btn-ledger-metadata') as HTMLButtonElement;
@@ -1249,6 +1250,9 @@ function showLedgerResult(text: string): void {
 }
 
 function renderLedger() {
+  if (ledgerStorageStatus.textContent !== ledger.storageWarning) {
+    ledgerStorageStatus.textContent = ledger.storageWarning;
+  }
   ledgerEntryRows.replaceChildren();
   ledgerEntries.setAttribute('aria-busy', String(ledgerBusy));
   for (const button of ledgerButtons) button.disabled = ledgerBusy;
@@ -1425,7 +1429,7 @@ btnLedgerClear.addEventListener('click', () => {
   ledger.clearAll();
   ledgerTamperExpl.classList.add('hidden');
   renderLedger();
-  showLedgerResult('Ledger cleared. No entries remain.');
+  showLedgerResult(ledger.storageWarning ? 'Ledger cleared on this page.' : 'Ledger cleared. No entries remain.');
 });
 
 // ─── TAB 5: Security Basis ───

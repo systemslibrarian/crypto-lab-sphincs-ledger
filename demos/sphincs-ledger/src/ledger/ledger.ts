@@ -37,6 +37,8 @@ function hexToUint8(hex: string): Uint8Array {
 
 export class Ledger {
   entries: LedgerEntry[] = [];
+  storageWarning = '';
+  private sessionLoadFailed = false;
   private nextId = 1;
 
   constructor() {
@@ -94,22 +96,37 @@ export class Ledger {
   clearAll(): void {
     this.entries = [];
     this.nextId = 1;
-    sessionStorage.removeItem('sphincs-ledger');
+    try {
+      sessionStorage.removeItem('sphincs-ledger');
+      this.sessionLoadFailed = false;
+      this.storageWarning = '';
+    } catch {
+      this.storageWarning = 'Could not clear saved entries. Earlier entries may return if you reload.';
+    }
   }
 
   private saveToSession(): void {
-    const serialized: SerializedEntry[] = this.entries.map((e) => ({
-      ...e,
-      publicKey: bytesToHex(e.publicKey),
-      signature: bytesToHex(e.signature),
-    }));
-    sessionStorage.setItem('sphincs-ledger', JSON.stringify(serialized));
+    if (this.sessionLoadFailed) {
+      this.storageWarning = 'Could not save changes because saved entries could not be loaded. Changes are available on this page.';
+      return;
+    }
+    try {
+      const serialized: SerializedEntry[] = this.entries.map((entry) => ({
+        ...entry,
+        publicKey: bytesToHex(entry.publicKey),
+        signature: bytesToHex(entry.signature),
+      }));
+      sessionStorage.setItem('sphincs-ledger', JSON.stringify(serialized));
+      this.storageWarning = '';
+    } catch {
+      this.storageWarning = 'Could not save changes to browser storage. Reloading may restore earlier entries.';
+    }
   }
 
   private loadFromSession(): void {
-    const data = sessionStorage.getItem('sphincs-ledger');
-    if (!data) return;
     try {
+      const data = sessionStorage.getItem('sphincs-ledger');
+      if (!data) return;
       const parsed: SerializedEntry[] = JSON.parse(data);
       this.entries = parsed.map((e) => ({
         ...e,
@@ -123,9 +140,10 @@ export class Ledger {
         ? Math.max(...this.entries.map((e) => e.id)) + 1
         : 1;
     } catch {
-      // Corrupted session data — start fresh
       this.entries = [];
       this.nextId = 1;
+      this.sessionLoadFailed = true;
+      this.storageWarning = 'Could not load saved entries. You can sign and verify on this page.';
     }
   }
 }
