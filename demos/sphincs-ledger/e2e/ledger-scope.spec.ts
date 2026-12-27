@@ -74,10 +74,19 @@ test('an incomplete verification action does not retain success or a completed s
   await page.locator('#btn-ledger-add').click();
   await expect(page.locator('.ledger-entry .badge-valid')).toHaveCount(1);
   await page.evaluate(() => {
-    const setItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'sphincs-ledger') throw new DOMException('Controlled persistence failure', 'QuotaExceededError');
-      setItem.call(this, key, value);
+    // A storage write failure no longer aborts an action (it is reported in
+    // #ledger-storage-status). Abort Verify instead with a one-shot exception
+    // thrown inside verification: the first message encoding made while the
+    // entry shows CHECKING SIGNATURE throws once; later calls work normally.
+    const encode = TextEncoder.prototype.encode;
+    let armed = true;
+    TextEncoder.prototype.encode = function (input) {
+      const checking = document.querySelector('.ledger-entry .badge')?.textContent === 'CHECKING SIGNATURE';
+      if (armed && checking) {
+        armed = false;
+        throw new Error('Controlled verification failure');
+      }
+      return encode.call(this, input);
     };
   });
   await page.locator('#btn-ledger-verify').click();

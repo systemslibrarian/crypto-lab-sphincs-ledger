@@ -61,3 +61,23 @@ test('a failed write or clear is reported separately from signature verification
   await expect(row).toHaveCount(0);
   await expect(storage).toContainText('Earlier entries may return if you reload');
 });
+
+test('a storage write failure during Verify keeps the real verdict and reports the storage warning', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('#tab-btn-ledger').click();
+  await page.locator('#btn-ledger-add').click();
+  const badge = page.locator('#ledger-entries .ledger-entry .badge');
+  const storage = page.locator('#ledger-storage-status');
+  await expect(badge).toHaveText('VALID MESSAGE SIGNATURE');
+  await expect(storage).toBeEmpty();
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'sphincs-ledger') throw new DOMException('Controlled persistence failure', 'QuotaExceededError');
+      setItem.call(this, key, value);
+    };
+  });
+  await page.locator('#btn-ledger-verify').click();
+  await expect(storage).toContainText('Could not save changes');
+  await expect(badge).toHaveText('VALID MESSAGE SIGNATURE');
+});
