@@ -143,7 +143,7 @@ so a broken crypto path fails the deploy). It covers:
   refusal is tested on its own.
 
 The a11y suite (`test:a11y`) runs against the production build and asserts zero
-WCAG 2.0/2.1 A + AA violations in both themes.
+WCAG 2.0/2.1 A + AA violations in the dark theme, the only one the page offers.
 
 ## Build & Verify
 
@@ -154,9 +154,9 @@ Run these in `demos/sphincs-ledger`. The Pages workflow runs `npm test`, `npm ru
 
 | Command | What it checks | Count |
 |---|---|---|
-| `npm test` | Python kit tests (`python/tests`), then the vitest suite in `src/__tests__` | 9 kit tests, 109 unit tests in 12 files |
+| `npm test` | Python kit tests (`python/tests`), then the vitest suite in `src/__tests__` | 16 kit tests, 109 unit tests in 12 files |
 | `npm run build` | reading list check, publish-request check, `tsc`, Vite build | — |
-| `npm run test:a11y` | Playwright against the production build: axe, keyboard, contrast, claims and the Challenge | 72 browser tests in 17 files |
+| `npm run test:a11y` | Playwright against the production build: axe, keyboard, contrast, claims and the Challenge | 81 browser tests in 21 files |
 | `npm run test:challenge-mutations` | each deliberate mistake in `scripts/challenge-mutations.mjs` must make its named test fail | 38 mistakes |
 
 The Challenge part of the unit suite is `src/__tests__/fors-reuse.test.ts` (9 tests); its browser part is
